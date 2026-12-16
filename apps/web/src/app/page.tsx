@@ -77,12 +77,12 @@ export default function Inicio() {
     return (
       <main className="flex flex-1 items-center justify-center bg-slate-50 p-6">
         <form onSubmit={entrar} className="w-full max-w-sm space-y-4 rounded-xl bg-white p-8 shadow">
-          <h1 className="text-xl font-semibold">Cobros Express</h1>
-          <input name="empresa" defaultValue="demo" placeholder="Empresa" className="w-full rounded border p-2" />
-          <input name="email" type="email" defaultValue="admin@demo.co" placeholder="Correo" className="w-full rounded border p-2" />
-          <input name="clave" type="password" placeholder="Clave" className="w-full rounded border p-2" />
+          <h1 className="text-xl font-semibold text-slate-900">Cobros Express</h1>
+          <input name="empresa" defaultValue="demo" placeholder="Empresa" className="w-full rounded border border-slate-300 p-2 text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none" />
+          <input name="email" type="email" defaultValue="admin@demo.co" placeholder="Correo" className="w-full rounded border border-slate-300 p-2 text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none" />
+          <input name="clave" type="password" placeholder="Clave" className="w-full rounded border border-slate-300 p-2 text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none" />
           {error && <p className="text-sm text-red-600">{error}</p>}
-          <button className="w-full rounded bg-blue-600 p-2 font-medium text-white">Entrar</button>
+          <button className="w-full rounded bg-blue-600 p-2 font-medium text-white hover:bg-blue-700">Entrar</button>
         </form>
       </main>
     );
@@ -90,27 +90,27 @@ export default function Inicio() {
 
   const total = (tareas ?? []).reduce((s, t) => s + (t.valor_esperado ?? 0), 0);
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-6 p-6">
+    <main className="mx-auto w-full max-w-6xl space-y-6 p-6 text-slate-900">
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Cobros de hoy</h1>
-          <p className="text-slate-500">
+          <p className="text-slate-600">
             {tareas ? `${tareas.length} tareas · ${pesos.format(total)} por cobrar` : "Cargando…"}
           </p>
         </div>
         <div className="flex items-center gap-4 text-sm">
           <span>{nombre}</span>
-          <button onClick={salir} className="rounded border px-3 py-1">Salir</button>
+          <button onClick={salir} className="rounded border border-slate-300 px-3 py-1 text-slate-800">Salir</button>
         </div>
       </header>
       {error && <p className="text-red-600">{error}</p>}
       {porCobrador.map(([cobrador, lista]) => (
         <section key={cobrador} className="rounded-xl border bg-white">
           <h2 className="border-b px-4 py-3 font-medium">
-            {cobrador} <span className="text-slate-500">· {lista.length} visitas</span>
+            {cobrador} <span className="text-slate-600">· {lista.length} visitas</span>
           </h2>
           <table className="w-full text-sm">
-            <thead className="text-left text-slate-500">
+            <thead className="text-left text-slate-600">
               <tr><th className="px-4 py-2">Cliente</th><th>Dirección</th><th>Producto</th><th>Por cobrar</th><th>Estado</th></tr>
             </thead>
             <tbody>

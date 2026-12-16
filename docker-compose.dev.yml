@@ -1,0 +1,20 @@
+# Servicios locales para desarrollo: PostgreSQL + PostGIS y Redis
+name: cobros-express-dev
+services:
+  postgres:
+    image: postgis/postgis:17-3.5-alpine
+    environment:
+      POSTGRES_DB: cobros
+      POSTGRES_USER: cobros
+      POSTGRES_PASSWORD: cobros
+      TZ: America/Bogota
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+volumes:
+  pgdata:

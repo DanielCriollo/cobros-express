@@ -1,0 +1,15 @@
+{
+  "name": "cobros-express",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev:db": "docker compose -f docker-compose.dev.yml up -d",
+    "dev:api": "pnpm --filter @cobros/api dev",
+    "dev:web": "pnpm --filter @cobros/web dev",
+    "dev:mobile": "pnpm --filter @cobros/mobile start",
+    "db:migrate": "pnpm --filter @cobros/db migrate",
+    "db:seed": "pnpm --filter @cobros/db seed",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

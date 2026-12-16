@@ -1,0 +1,16 @@
+// Hash de contraseñas con scrypt (sin dependencias nativas). Formato: scrypt$<sal>$<hash>
+import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+
+export function hashClave(clave: string): string {
+  const sal = randomBytes(16).toString('hex');
+  const hash = scryptSync(clave, sal, 64).toString('hex');
+  return `scrypt$${sal}$${hash}`;
+}
+
+export function verificarClave(clave: string, guardado: string): boolean {
+  const [alg, sal, hash] = guardado.split('$');
+  if (alg !== 'scrypt' || !sal || !hash) return false;
+  const calc = scryptSync(clave, sal, 64);
+  const esperado = Buffer.from(hash, 'hex');
+  return esperado.length === calc.length && timingSafeEqual(esperado, calc);
+}

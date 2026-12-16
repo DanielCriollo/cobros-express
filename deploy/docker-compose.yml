@@ -1,0 +1,78 @@
+# Cobros Express en el VPS. Igual que Home Express: todo escucha solo en 127.0.0.1
+# y el nginx del servidor publica https://cobros.forcefilters.com
+#   /api y /socket.io -> 127.0.0.1:8091 (API)
+#   todo lo demás     -> 127.0.0.1:8092 (panel)
+name: cobros-express
+services:
+  postgres:
+    image: postgis/postgis:17-3.5-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cobros
+      POSTGRES_USER: cobros
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: America/Bogota
+    command: postgres -c shared_buffers=96MB -c max_connections=40
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cobros -d cobros"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 48mb --maxmemory-policy allkeys-lru --save ""
+    mem_limit: 64m
+
+  # Corre las migraciones y termina. desplegar.sh lo ejecuta en cada despliegue.
+  migrate:
+    build: { context: .., dockerfile: deploy/api.Dockerfile }
+    image: cobros-api
+    profiles: ["tools"]
+    working_dir: /app
+    command: ["pnpm", "db:migrate"]
+    environment: &dbadmin
+      DATABASE_ADMIN_URL: postgres://cobros:${POSTGRES_PASSWORD}@postgres:5432/cobros
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # Datos de prueba: docker compose --profile tools run --rm seed
+  seed:
+    image: cobros-api
+    profiles: ["tools"]
+    working_dir: /app
+    command: ["pnpm", "db:seed"]
+    environment: *dbadmin
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    build: { context: .., dockerfile: deploy/api.Dockerfile }
+    image: cobros-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://cobros_app:${APP_DB_PASSWORD}@postgres:5432/cobros
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:8091:3000"
+    depends_on:
+      postgres: { condition: service_healthy }
+    mem_limit: 384m
+
+  web:
+    build: { context: .., dockerfile: deploy/web.Dockerfile }
+    image: cobros-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8092:3000"
+    mem_limit: 256m
+
+volumes:
+  pgdata:

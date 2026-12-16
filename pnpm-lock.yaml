@@ -41,6 +41,9 @@ importers:
       '@types/express':
         specifier: ^5.0.6
         version: 5.0.6
+      '@types/multer':
+        specifier: ^2.3.0
+        version: 2.3.0
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -53,9 +56,27 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@react-native-async-storage/async-storage':
+        specifier: 2.2.0
+        version: 2.2.0(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))
       expo:
         specifier: ~58.1.4
         version: 58.1.4(@babel/core@7.29.20)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      expo-crypto:
+        specifier: ~58.0.9
+        version: 58.0.9(expo@58.1.4)
+      expo-image-manipulator:
+        specifier: ~58.0.16
+        version: 58.0.16(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
+      expo-image-picker:
+        specifier: ~58.0.10
+        version: 58.0.10(expo@58.1.4)
+      expo-location:
+        specifier: ~58.0.24
+        version: 58.0.24(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      expo-sharing:
+        specifier: ~58.0.24
+        version: 58.0.24(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
       expo-status-bar:
         specifier: ~58.0.6
         version: 58.0.6(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
@@ -65,6 +86,9 @@ importers:
       react-native:
         specifier: 0.88.2
         version: 0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0)
+      react-native-view-shot:
+        specifier: 6.1.1
+        version: 6.1.1(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
     devDependencies:
       '@types/react':
         specifier: ~19.3.0
@@ -1538,6 +1562,11 @@ packages:
   '@oxc-project/types@0.154.0':
     resolution: {integrity: sha512-KYOUGQFlLWR+s4QMV2Q9ko38TZm7EdO87Qm7rvZLqk/webse/cDjtyxKhg/47l0byCbs/k46LT8qc4PKjAikzA==}
 
+  '@react-native-async-storage/async-storage@2.2.0':
+    resolution: {integrity: sha512-gvRvjR5JAaUZF8tv2Kcq/Gbt3JHwbKFYfmb445rhOj6NUMx3qPLixmDx5pZAyb9at1bYvJ4/eTUipU5aki45xw==}
+    peerDependencies:
+      react-native: ^0.0.0-0 || >=0.65 <1.0
+
   '@react-native/asset-utils@0.88.2':
     resolution: {integrity: sha512-pgCxATgFs5rR7f61ZluwEIW4WDc3qH9HlFqY9NxBO02SgoO9pfhMG/RmDu3TlVLprsfXGLb5hStbd2VEnnARCg==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
@@ -1765,6 +1794,9 @@ packages:
 
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
+
+  '@types/multer@2.3.0':
+    resolution: {integrity: sha512-i7STIm9V4K2MPH4ZYMtrZAwNxs3kglk2LgleaTuB9pUXgADBcQYQuYMd7+6xgTIxfoggIkFA/DkkvycdZpIARA==}
 
   '@types/node@20.19.43':
     resolution: {integrity: sha512-6oYBAi5ikg4Pl+kGsoYtawUMBT2zZMCvPNF7pVLnHZfd1zf38DRiWn/gT01RYCdUqkv7Fhr+C9ot4/tb+2sVvA==}
@@ -2710,6 +2742,11 @@ packages:
       expo: '*'
       react-native: '*'
 
+  expo-crypto@58.0.9:
+    resolution: {integrity: sha512-+3IFQfHZKpGBxdtKQuCGB24HfnL7ZPq1HAVTjlO5LXwu+cqt4dvgRIDrCs07HPMj+a+ZRQnVrKDbXoo1Yq+PxQ==}
+    peerDependencies:
+      expo: '*'
+
   expo-file-system@58.0.18:
     resolution: {integrity: sha512-x8gMl8RBXXyJQQ1LYQj3QzIJEwwyKuu3FSzbUTeQRyk5qBjAZ8BfiDT2qJob45mPx5iBCPzCiQkmw4xeI3SR4Q==}
     peerDependencies:
@@ -2723,11 +2760,39 @@ packages:
       react: '*'
       react-native: '*'
 
+  expo-image-loader@58.0.3:
+    resolution: {integrity: sha512-zlHudxC8OObyqCHmvdxJqURI7886KJ0cUJyn7R/a8FOD9fP837xKDN+u4SIt7XsSSVPNXzMd4Y7mN0pmup8NGA==}
+    peerDependencies:
+      expo: '*'
+
+  expo-image-manipulator@58.0.16:
+    resolution: {integrity: sha512-KY4Y4GjyaPuvRrZWQ2qDDPC0+q4xOpz9rydrK8/jexU+zwCMHsQGalOPjFwZrC0QhvGxfvvG9H/Qwv6Yh9vlOg==}
+    peerDependencies:
+      expo: '*'
+      react: '*'
+      react-native: '*'
+
+  expo-image-picker@58.0.10:
+    resolution: {integrity: sha512-yqQC9UYMWSUxk6U0jaS1vE1w+b9Ru0FJmQ3KjUf9Q9oVg5xBxmg8+Ts+usazMAuPoskNIXJ++VZ+uK6br9yUGQ==}
+    peerDependencies:
+      expo: '*'
+
   expo-keep-awake@58.0.4:
     resolution: {integrity: sha512-zXJJRBwMpWl2Q2Aj9rksMe1ncz6aphOPqYnG3rTkCFALZiM22xQCqpQqBloDcQ6g4RdGTy++lRnsDX7MWpK1qw==}
     peerDependencies:
       expo: '*'
       react: '*'
+
+  expo-location@58.0.24:
+    resolution: {integrity: sha512-kFKAvaIeG2GFFyaGrg+V0S5zBtUZ/GAEmDPWds9vKHW4HoR7mIinzNA2w7DWe0oQB6xmi7cd5IKqdqQ63/54zA==}
+    peerDependencies:
+      expo: '*'
+      expo-task-manager: '*'
+      react: '*'
+      react-native: '*'
+    peerDependenciesMeta:
+      expo-task-manager:
+        optional: true
 
   expo-modules-autolinking@58.1.0:
     resolution: {integrity: sha512-JAegkS+nC4LVEgKMHAnpWhUxs1BYHHaTJnncVW2EQION1bVz0y8/wEglAeGV+oq4BNS1V7s8zCMTZU0hMi28bA==}
@@ -2759,6 +2824,13 @@ packages:
   expo-server@58.1.2:
     resolution: {integrity: sha512-scpiqNAaRtWYfLIgRPECPg5qsclbLZrdGyVCZH7yFZPZBA1jEwxswyOqo6cNUlr0kfjL/4RpENldrvxYqvrJIg==}
     engines: {node: ^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0}
+
+  expo-sharing@58.0.24:
+    resolution: {integrity: sha512-Wn4zdt+2l2uoKI7k/BZc3INnWdXjOg2ig4W2Sh6dd7PFpVI/e7dADjX/XpyjcDMqFyfPZKOObpEPsvqvV+41fQ==}
+    peerDependencies:
+      expo: '*'
+      react: '*'
+      react-native: '*'
 
   expo-status-bar@58.0.6:
     resolution: {integrity: sha512-gIIWZtPJlLmVBpsEfNxVZ+w0K0vahcVUxtqEt+JyaZ62hONFljnNVf4OCGUPu6dEaR+Tur9/EkkfYf+Gwynuag==}
@@ -3169,6 +3241,10 @@ packages:
     resolution: {integrity: sha512-41Cifkg6e8TylSpdtTpeLVMqvSBEVzTttHvERD741+pnZ8ANv0004MRL43QKPDlK9cGvNp6NZWZUBlbGXYxxng==}
     engines: {node: '>=0.12.0'}
 
+  is-plain-obj@2.1.0:
+    resolution: {integrity: sha512-YWnfyRwxL/+SsrWYfOpUtz5b3YD+nyfkHvjbcanzk8zgyO4ASD67uVMRt8k5bM4lLMDnXfriRhOpemw+NfT1eA==}
+    engines: {node: '>=8'}
+
   is-promise@4.0.0:
     resolution: {integrity: sha512-hvpoI6korhJMnej285dSg6nu1+e6uxs7zG3BYAm5byqDsgJNWwxzM6z6iZiAgQR4TJ30JmBTOwqZUw3WlyH3AQ==}
 
@@ -3476,6 +3552,10 @@ packages:
   merge-descriptors@2.0.0:
     resolution: {integrity: sha512-Snk314V5ayFLhp3fkUREub6WtjBfPdCPY1Ln8/8munuLuiYhsABgBVWsozAG+MWMbVEvcdcpbi9R7ww22l9Q3g==}
     engines: {node: '>=18'}
+
+  merge-options@3.0.4:
+    resolution: {integrity: sha512-2Sug1+knBjkaMsMgf1ctR1Ujx+Ayku4EdJN4Z+C2+JzoeF7A3OZ9KM2GY0CpQS51NR61LTurMJrRKPhSs3ZRTQ==}
+    engines: {node: '>=10'}
 
   merge-stream@2.0.0:
     resolution: {integrity: sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==}
@@ -4000,6 +4080,19 @@ packages:
 
   react-is@18.3.1:
     resolution: {integrity: sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==}
+
+  react-native-view-shot@6.1.1:
+    resolution: {integrity: sha512-eMoNXNgADlcMT5mbquHqueE55bUuJA6vpUj650ZiresuorgdRrhDCfaxI2QGL6TN1UT+76EgQMjDO6Vx/H0ZLA==}
+    engines: {node: '>=20.19.4', npm: '>=10'}
+    peerDependencies:
+      html2canvas-pro: ^2.0.0
+      react: '>=18.0.0'
+      react-native: '>=0.80.0'
+    peerDependenciesMeta:
+      html2canvas-pro:
+        optional: true
+      react-native:
+        optional: true
 
   react-native@0.88.2:
     resolution: {integrity: sha512-+J5vQDLtZWLqqF5He+ooqJsM9ghSIGFBocxAmzP7g7Im1O5QN9i0DLDRSa1p4bqzU3vQkP8ZDHA5K0ngS6bxXA==}
@@ -6189,6 +6282,11 @@ snapshots:
 
   '@oxc-project/types@0.154.0': {}
 
+  '@react-native-async-storage/async-storage@2.2.0(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))':
+    dependencies:
+      merge-options: 3.0.4
+      react-native: 0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0)
+
   '@react-native/asset-utils@0.88.2': {}
 
   '@react-native/babel-plugin-codegen@0.88.2(@babel/core@7.29.20)':
@@ -6424,6 +6522,10 @@ snapshots:
       '@types/node': 26.6.12
 
   '@types/ms@2.1.0': {}
+
+  '@types/multer@2.3.0':
+    dependencies:
+      '@types/express': 5.0.6
 
   '@types/node@20.19.43':
     dependencies:
@@ -7581,6 +7683,10 @@ snapshots:
       - supports-color
       - typescript
 
+  expo-crypto@58.0.9(expo@58.1.4):
+    dependencies:
+      expo: 58.1.4(@babel/core@7.29.20)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+
   expo-file-system@58.0.18(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0)):
     dependencies:
       expo: 58.1.4(@babel/core@7.29.20)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
@@ -7592,10 +7698,36 @@ snapshots:
       react: 19.3.0
       react-native: 0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0)
 
+  expo-image-loader@58.0.3(expo@58.1.4):
+    dependencies:
+      expo: 58.1.4(@babel/core@7.29.20)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+
+  expo-image-manipulator@58.0.16(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
+    dependencies:
+      expo: 58.1.4(@babel/core@7.29.20)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      expo-image-loader: 58.0.3(expo@58.1.4)
+      react: 19.3.0
+      react-native: 0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0)
+
+  expo-image-picker@58.0.10(expo@58.1.4):
+    dependencies:
+      expo: 58.1.4(@babel/core@7.29.20)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      expo-image-loader: 58.0.3(expo@58.1.4)
+
   expo-keep-awake@58.0.4(expo@58.1.4)(react@19.3.0):
     dependencies:
       expo: 58.1.4(@babel/core@7.29.20)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
       react: 19.3.0
+
+  expo-location@58.0.24(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3):
+    dependencies:
+      '@expo/image-utils': 0.12.7(typescript@6.0.3)
+      expo: 58.1.4(@babel/core@7.29.20)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      react: 19.3.0
+      react-native: 0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0)
+    transitivePeerDependencies:
+      - supports-color
+      - typescript
 
   expo-modules-autolinking@58.1.0(typescript@6.0.3):
     dependencies:
@@ -7633,6 +7765,18 @@ snapshots:
       '@expo/modules-macros-win32-x64': 0.33.0
 
   expo-server@58.1.2: {}
+
+  expo-sharing@58.0.24(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3):
+    dependencies:
+      '@expo/config-plugins': 58.0.14(typescript@6.0.3)
+      '@expo/config-types': 58.0.3
+      '@expo/plist': 0.10.2
+      expo: 58.1.4(@babel/core@7.29.20)(@expo/dom-webview@58.0.2)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      react: 19.3.0
+      react-native: 0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0)
+    transitivePeerDependencies:
+      - supports-color
+      - typescript
 
   expo-status-bar@58.0.6(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
     dependencies:
@@ -8087,6 +8231,8 @@ snapshots:
 
   is-number@7.0.0: {}
 
+  is-plain-obj@2.1.0: {}
+
   is-promise@4.0.0: {}
 
   is-regex@1.2.1:
@@ -8365,6 +8511,10 @@ snapshots:
   memoize-one@5.2.1: {}
 
   merge-descriptors@2.0.0: {}
+
+  merge-options@3.0.4:
+    dependencies:
+      is-plain-obj: 2.1.0
 
   merge-stream@2.0.0: {}
 
@@ -9134,6 +9284,12 @@ snapshots:
   react-is@16.13.1: {}
 
   react-is@18.3.1: {}
+
+  react-native-view-shot@6.1.1(react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
+    dependencies:
+      react: 19.3.0
+    optionalDependencies:
+      react-native: 0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0)
 
   react-native@0.88.2(@babel/core@7.29.20)(@types/react@19.3.4)(react@19.3.0):
     dependencies:

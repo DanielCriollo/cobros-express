@@ -1,0 +1,59 @@
+import * as Sharing from 'expo-sharing';
+import { ComponentRef, useRef, useState } from 'react';
+import { Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { captureRef } from 'react-native-view-shot';
+import { enLetras, pesos } from '../dinero';
+import { colores, e } from '../estilos';
+import type { DatosRecibo } from './Visita';
+
+/** Recibo como imagen PNG: el botón abre el menú Compartir de Android y el cobrador elige el chat de WhatsApp. */
+export function Recibo({ recibo, onListo }: { recibo: DatosRecibo; onListo: () => void }) {
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  const [error, setError] = useState('');
+
+  async function compartir() {
+    try {
+      const uri = await captureRef(ref, { format: 'png', quality: 1, result: 'tmpfile' });
+      await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Enviar recibo' });
+    } catch {
+      setError('No se pudo generar la imagen del recibo');
+    }
+  }
+
+  const Fila = ({ k, v }: { k: string; v: string | null }) => (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+      <Text style={{ color: '#475569' }}>{k}</Text>
+      <Text style={{ color: colores.texto, flexShrink: 1, textAlign: 'right' }}>{v ?? '—'}</Text>
+    </View>
+  );
+
+  return (
+    <SafeAreaView style={e.pantalla}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 44, gap: 12 }}>
+        <View ref={ref} collapsable={false} style={{ backgroundColor: 'white', padding: 20, borderRadius: 8, gap: 6 }}>
+          <Text style={{ fontSize: 18, fontWeight: '700', color: colores.texto, textAlign: 'center' }}>{recibo.encabezado ?? recibo.empresa}</Text>
+          {!!recibo.nit && <Text style={{ color: '#475569', textAlign: 'center' }}>NIT {recibo.nit}</Text>}
+          <Text style={{ fontWeight: '600', color: colores.texto, textAlign: 'center', marginTop: 6 }}>RECIBO DE CAJA N.º {recibo.numero}</Text>
+          <Text style={{ color: '#475569', textAlign: 'center', marginBottom: 8 }}>{recibo.fecha}</Text>
+          <Fila k="Cliente" v={recibo.cliente} />
+          <Fila k="Documento" v={recibo.documento} />
+          <Fila k="Cuenta" v={recibo.cuenta} />
+          <Fila k="Producto" v={recibo.producto} />
+          <View style={{ height: 1, backgroundColor: '#e2e8f0', marginVertical: 6 }} />
+          <Text style={{ fontSize: 24, fontWeight: '700', color: colores.texto, textAlign: 'center' }}>{pesos(recibo.valor)}</Text>
+          <Text style={{ color: '#475569', textAlign: 'center' }}>{enLetras(recibo.valor)}</Text>
+          <View style={{ height: 1, backgroundColor: '#e2e8f0', marginVertical: 6 }} />
+          <Fila k="Medio de pago" v="Efectivo" />
+          <Fila k="Saldo pendiente" v={pesos(recibo.saldo)} />
+          <Fila k="Recibió" v={recibo.cobrador} />
+          {!!recibo.pie && <Text style={{ color: '#475569', textAlign: 'center', marginTop: 10, fontSize: 12 }}>{recibo.pie}</Text>}
+        </View>
+        {!!error && <Text style={e.error}>{error}</Text>}
+        <Pressable style={[e.boton, { backgroundColor: '#16a34a' }]} onPress={compartir}>
+          <Text style={e.botonTexto}>Compartir recibo (WhatsApp)</Text>
+        </Pressable>
+        <Pressable style={e.botonSec} onPress={onListo}><Text style={e.texto}>Volver a la ruta</Text></Pressable>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

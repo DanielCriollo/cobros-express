@@ -16,7 +16,18 @@ interface Tarea {
   barrio: string | null;
   cuenta: string | null;
   producto: string | null;
+  recaudado: number;
+  saldo: number;
 }
+
+const ESTADOS: Record<string, string> = {
+  pendiente: "Pendiente", en_camino: "En camino", cobrado: "Cobrado", abono: "Abono",
+  no_pago: "No pagó", promesa: "Promesa", cancelada: "Cancelada",
+};
+const COLOR_ESTADO: Record<string, string> = {
+  cobrado: "bg-green-100 text-green-800", abono: "bg-blue-100 text-blue-800",
+  no_pago: "bg-red-100 text-red-800", promesa: "bg-amber-100 text-amber-800",
+};
 
 const pesos = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 
@@ -89,13 +100,17 @@ export default function Inicio() {
   }
 
   const total = (tareas ?? []).reduce((s, t) => s + (t.valor_esperado ?? 0), 0);
+  const recaudado = (tareas ?? []).reduce((s, t) => s + (t.recaudado ?? 0), 0);
+  const visitadas = (tareas ?? []).filter((t) => t.estado !== "pendiente" && t.estado !== "en_camino").length;
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6 p-6 text-slate-900">
       <header className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Cobros de hoy</h1>
           <p className="text-slate-600">
-            {tareas ? `${tareas.length} tareas · ${pesos.format(total)} por cobrar` : "Cargando…"}
+            {tareas
+              ? `${visitadas} de ${tareas.length} visitas · recaudado ${pesos.format(recaudado)} de ${pesos.format(total)}`
+              : "Cargando…"}
           </p>
         </div>
         <div className="flex items-center gap-4 text-sm">
@@ -111,7 +126,7 @@ export default function Inicio() {
           </h2>
           <table className="w-full text-sm">
             <thead className="text-left text-slate-600">
-              <tr><th className="px-4 py-2">Cliente</th><th>Dirección</th><th>Producto</th><th>Por cobrar</th><th>Estado</th></tr>
+              <tr><th className="px-4 py-2">Cliente</th><th>Dirección</th><th>Producto</th><th>Por cobrar</th><th>Recaudado</th><th>Estado</th></tr>
             </thead>
             <tbody>
               {lista.map((t) => (
@@ -123,7 +138,12 @@ export default function Inicio() {
                   <td>{t.direccion}, {t.barrio}</td>
                   <td>{t.producto}</td>
                   <td>{t.valor_esperado ? pesos.format(t.valor_esperado) : "—"}</td>
-                  <td>{t.estado}</td>
+                  <td>{t.recaudado ? pesos.format(t.recaudado) : "—"}</td>
+                  <td>
+                    <span className={`rounded px-2 py-0.5 text-xs ${COLOR_ESTADO[t.estado] ?? "bg-slate-100 text-slate-700"}`}>
+                      {ESTADOS[t.estado] ?? t.estado}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>

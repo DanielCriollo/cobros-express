@@ -1,130 +1,157 @@
-// App del cobrador (esqueleto): inicio de sesión y ruta del día.
-// Siguientes pasos: base local offline (WatermelonDB), registro de visita y pago con evidencia,
-// recibo en imagen para compartir por WhatsApp y GPS en segundo plano durante la jornada.
+// App del cobrador: ruta del día, registro de visitas y pagos (funciona sin señal) y recibo para WhatsApp.
+// Pendiente: GPS en segundo plano durante la jornada y cierre de caja.
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, SafeAreaView, StyleSheet, Text, TextInput, View,
-} from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, AppState, SafeAreaView } from 'react-native';
+import { almacen, Sesion } from './src/almacen';
+import { ErrorApi, llamar, Tarea, VisitaDto, Yo } from './src/api';
+import { encolar, sincronizar } from './src/cola';
+import { e } from './src/estilos';
+import { Login } from './src/pantallas/Login';
+import { Recibo } from './src/pantallas/Recibo';
+import { Ruta } from './src/pantallas/Ruta';
+import { DatosRecibo, Visita } from './src/pantallas/Visita';
 
-const API = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000/api';
-
-interface Tarea {
-  id: string;
-  cliente: string;
-  direccion: string;
-  barrio: string | null;
-  producto: string | null;
-  valor_esperado: number | null;
-  prioridad: number;
-  estado: string;
-  lat: number | null;
-  lon: number | null;
-}
-
-const pesos = (v: number | null) => (v == null ? '—' : `$${v.toLocaleString('es-CO')}`);
+type Vista = { tipo: 'ruta' } | { tipo: 'visita'; tarea: Tarea } | { tipo: 'recibo'; recibo: DatosRecibo };
 
 export default function App() {
-  const [token, setToken] = useState<string | null>(null);
-  const [nombre, setNombre] = useState('');
+  const [listo, setListo] = useState(false);
+  const [sesion, setSesion] = useState<Sesion | null>(null);
+  const [yo, setYo] = useState<Yo | null>(null);
   const [tareas, setTareas] = useState<Tarea[]>([]);
+  const [vista, setVista] = useState<Vista>({ tipo: 'ruta' });
   const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState('');
-  const [empresa, setEmpresa] = useState('demo');
-  const [email, setEmail] = useState('cobrador1@demo.co');
-  const [clave, setClave] = useState('');
+  const [aviso, setAviso] = useState('');
+  const [pendientes, setPendientes] = useState(0);
+  const [conErrores, setConErrores] = useState(0);
 
-  const cargar = useCallback(async (t: string) => {
-    setCargando(true);
-    try {
-      const r = await fetch(`${API}/tareas/hoy`, { headers: { authorization: `Bearer ${t}` } });
-      setTareas(await r.json());
-    } catch {
-      setError('Sin conexión con el servidor');
-    } finally {
-      setCargando(false);
-    }
+  const contarCola = useCallback(async () => {
+    const cola = await almacen.cola();
+    setPendientes(cola.length);
+    setConErrores(cola.filter((p) => p.error).length);
   }, []);
 
-  async function entrar() {
-    setError('');
+  /** Sube lo pendiente y luego trae la ruta del servidor. Sin señal, sigue con lo guardado. */
+  const refrescar = useCallback(async (s: Sesion) => {
+    setCargando(true);
     try {
-      const r = await fetch(`${API}/auth/login`, {
+      await sincronizar(s.token);
+      const [nuevoYo, nuevas] = await Promise.all([
+        llamar<Yo>('/yo', s.token),
+        llamar<Tarea[]>('/tareas/hoy', s.token),
+      ]);
+      // Lo que aún está en la cola se refleja encima de lo que dice el servidor
+      const cola = await almacen.cola();
+      const locales = new Set(cola.map((p) => p.visita.tarea_id));
+      const viejas = new Map((await almacen.tareas()).map((t) => [t.id, t]));
+      const combinadas = nuevas.map((t) => (locales.has(t.id) && viejas.get(t.id)) || t);
+      setYo(nuevoYo);
+      setTareas(combinadas);
+      await almacen.guardarYo(nuevoYo);
+      await almacen.guardarTareas(combinadas);
+      setAviso('');
+    } catch (err) {
+      if (err instanceof ErrorApi && err.status === 401) {
+        await almacen.cerrarSesion();
+        setSesion(null);
+      } else {
+        setAviso('Sin conexión: trabajando con los datos guardados');
+      }
+    } finally {
+      await contarCola();
+      setCargando(false);
+    }
+  }, [contarCola]);
+
+  // Al abrir: recuperar sesión y datos guardados en el teléfono
+  useEffect(() => {
+    (async () => {
+      const s = await almacen.sesion();
+      if (s) {
+        setSesion(s);
+        setYo(await almacen.yo());
+        setTareas(await almacen.tareas());
+        refrescar(s);
+      }
+      setListo(true);
+    })();
+  }, [refrescar]);
+
+  // Al volver a la app, intentar sincronizar
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (estado) => {
+      if (estado === 'active' && sesion) sincronizar(sesion.token).then(contarCola).catch(() => {});
+    });
+    return () => sub.remove();
+  }, [sesion, contarCola]);
+
+  async function entrar(empresa: string, email: string, clave: string): Promise<string | null> {
+    try {
+      const r = await llamar<{ token: string; usuario: { nombre: string } }>('/auth/login', null, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ empresa, email, clave }),
       });
-      if (!r.ok) return setError('Empresa, correo o clave incorrectos');
-      const { token: t, usuario } = await r.json();
-      setToken(t);
-      setNombre(usuario.nombre);
-      cargar(t);
-    } catch {
-      setError('Sin conexión con el servidor');
+      const s = { token: r.token, nombre: r.usuario.nombre };
+      await almacen.guardarSesion(s);
+      setSesion(s);
+      await refrescar(s);
+      return null;
+    } catch (err) {
+      return err instanceof ErrorApi ? err.message : 'Sin conexión con el servidor';
     }
   }
 
-  function navegar(t: Tarea) {
-    const destino = t.lat != null ? `${t.lat},${t.lon}` : encodeURIComponent(`${t.direccion}, Bogotá`);
-    Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${destino}`);
+  async function salir() {
+    await almacen.cerrarSesion();
+    setSesion(null);
+    setYo(null);
+    setTareas([]);
   }
 
-  if (!token) {
-    return (
-      <SafeAreaView style={s.centro}>
-        <Text style={s.titulo}>Cobros Express</Text>
-        <TextInput style={s.input} value={empresa} onChangeText={setEmpresa} placeholder="Empresa" autoCapitalize="none" />
-        <TextInput style={s.input} value={email} onChangeText={setEmail} placeholder="Correo" autoCapitalize="none" keyboardType="email-address" />
-        <TextInput style={s.input} value={clave} onChangeText={setClave} placeholder="Clave" secureTextEntry />
-        {!!error && <Text style={s.error}>{error}</Text>}
-        <Pressable style={s.boton} onPress={entrar}><Text style={s.botonTexto}>Entrar</Text></Pressable>
-        <StatusBar style="auto" />
-      </SafeAreaView>
+  async function guardarVisita(visita: VisitaDto, foto: string | null, recibo: DatosRecibo | null) {
+    await encolar(visita, foto);
+    // Actualización inmediata en pantalla, sin esperar al servidor
+    const pagado = visita.pago?.valor ?? 0;
+    const estado = visita.pago
+      ? (pagado >= (tareas.find((t) => t.id === visita.tarea_id)?.valor_esperado ?? 0) ? 'cobrado' : 'abono')
+      : visita.promesa_fecha ? 'promesa' : 'no_pago';
+    const nuevas = tareas.map((t) => (t.id === visita.tarea_id
+      ? { ...t, estado, recaudado: t.recaudado + pagado, saldo: t.saldo - pagado }
+      : t));
+    setTareas(nuevas);
+    await almacen.guardarTareas(nuevas);
+    await contarCola();
+    setVista(recibo ? { tipo: 'recibo', recibo } : { tipo: 'ruta' });
+    if (sesion) sincronizar(sesion.token).then(contarCola).catch(() => {});
+  }
+
+  let pantalla;
+  if (!listo) pantalla = <SafeAreaView style={e.centro}><ActivityIndicator /></SafeAreaView>;
+  else if (!sesion) pantalla = <Login onEntrar={entrar} />;
+  else if (vista.tipo === 'visita' && yo) {
+    pantalla = <Visita tarea={vista.tarea} yo={yo} onCancelar={() => setVista({ tipo: 'ruta' })} onGuardar={guardarVisita} />;
+  } else if (vista.tipo === 'recibo') {
+    pantalla = <Recibo recibo={vista.recibo} onListo={() => setVista({ tipo: 'ruta' })} />;
+  } else {
+    pantalla = (
+      <Ruta
+        nombre={sesion.nombre}
+        tareas={tareas}
+        pendientes={pendientes}
+        conErrores={conErrores}
+        cargando={cargando}
+        aviso={aviso}
+        onRefrescar={() => refrescar(sesion)}
+        onAbrir={(t) => yo && setVista({ tipo: 'visita', tarea: t })}
+        onSalir={salir}
+      />
     );
   }
 
-  const total = tareas.reduce((acc, t) => acc + (t.valor_esperado ?? 0), 0);
   return (
-    <SafeAreaView style={s.pantalla}>
-      <View style={s.encabezado}>
-        <Text style={s.titulo}>Mi ruta de hoy</Text>
-        <Text style={s.sub}>{nombre} · {tareas.length} visitas · {pesos(total)}</Text>
-      </View>
-      {cargando && !tareas.length ? <ActivityIndicator style={{ marginTop: 40 }} /> : (
-        <FlatList
-          data={tareas}
-          keyExtractor={(t) => t.id}
-          refreshControl={<RefreshControl refreshing={cargando} onRefresh={() => cargar(token)} />}
-          renderItem={({ item, index }) => (
-            <View style={s.tarjeta}>
-              <Text style={s.cliente}>{index + 1}. {item.cliente}{item.prioridad > 0 ? '  · en mora' : ''}</Text>
-              <Text style={s.sub}>{item.direccion}, {item.barrio}</Text>
-              <Text style={s.sub}>{item.producto} · por cobrar {pesos(item.valor_esperado)}</Text>
-              <Pressable style={s.botonSec} onPress={() => navegar(item)}><Text>Cómo llegar</Text></Pressable>
-            </View>
-          )}
-        />
-      )}
-      {!!error && <Text style={s.error}>{error}</Text>}
-      <StatusBar style="auto" />
-    </SafeAreaView>
+    <>
+      {pantalla}
+      <StatusBar style="dark" />
+    </>
   );
 }
-
-const s = StyleSheet.create({
-  centro: { flex: 1, justifyContent: 'center', padding: 24, gap: 12, backgroundColor: '#f8fafc' },
-  pantalla: { flex: 1, backgroundColor: '#f8fafc' },
-  encabezado: { padding: 16, paddingTop: 40 },
-  titulo: { fontSize: 22, fontWeight: '600' },
-  sub: { color: '#64748b', marginTop: 2 },
-  input: { backgroundColor: 'white', borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 8, padding: 12 },
-  boton: { backgroundColor: '#2563eb', borderRadius: 8, padding: 14, alignItems: 'center' },
-  botonTexto: { color: 'white', fontWeight: '600' },
-  botonSec: {
-    marginTop: 8, alignSelf: 'flex-start', borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 6,
-    paddingHorizontal: 10, paddingVertical: 6,
-  },
-  tarjeta: { backgroundColor: 'white', marginHorizontal: 16, marginBottom: 10, padding: 14, borderRadius: 10 },
-  cliente: { fontWeight: '600', fontSize: 16 },
-  error: { color: '#dc2626', textAlign: 'center', margin: 8 },
-});

@@ -20,7 +20,12 @@ export class TareasController {
                 u.id AS cobrador_id, u.nombre AS cobrador,
                 c.nombres || ' ' || c.apellidos AS cliente, c.telefono, c.direccion, c.barrio,
                 ST_Y(c.ubicacion::geometry) AS lat, ST_X(c.ubicacion::geometry) AS lon,
-                cta.numero AS cuenta, cta.descripcion AS producto
+                c.numero_documento AS documento,
+                t.cuenta_id, cta.numero AS cuenta, cta.descripcion AS producto, cta.valor_cuota::int AS valor_cuota,
+                (SELECT coalesce(sum(q.valor - q.valor_pagado), 0)::int FROM cuota q WHERE q.cuenta_id = t.cuenta_id) AS saldo,
+                (SELECT coalesce(sum(p.valor), 0)::int FROM visita v JOIN pago p ON p.visita_id = v.id AND p.estado = 'valido'
+                 WHERE v.tarea_id = t.id) AS recaudado,
+                t.nota
          FROM tarea_cobro t
          JOIN cliente c ON c.id = t.cliente_id
          LEFT JOIN usuario u ON u.id = t.cobrador_id

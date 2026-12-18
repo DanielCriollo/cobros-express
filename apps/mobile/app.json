@@ -28,10 +28,26 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "Cobros Express",
+      "shortName": "Cobros",
+      "themeColor": "#2563eb",
+      "backgroundColor": "#f8fafc"
     },
     "plugins": [
-      "expo-sharing"
-    ]
+      "expo-sharing",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Cobros Express usa tu ubicación durante la jornada para que la oficina vea tu ruta.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ]
+    ],
+    "experiments": {
+      "baseUrl": "/app"
+    }
   }
 }

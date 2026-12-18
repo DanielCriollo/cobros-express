@@ -1,6 +1,6 @@
 import * as Sharing from 'expo-sharing';
 import { ComponentRef, useRef, useState } from 'react';
-import { Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { enLetras, pesos } from '../dinero';
 import { colores, e } from '../estilos';
@@ -13,10 +13,31 @@ export function Recibo({ recibo, onListo }: { recibo: DatosRecibo; onListo: () =
 
   async function compartir() {
     try {
+      if (Platform.OS === 'web') {
+        await compartirWeb();
+        return;
+      }
       const uri = await captureRef(ref, { format: 'png', quality: 1, result: 'tmpfile' });
       await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Enviar recibo' });
     } catch {
       setError('No se pudo generar la imagen del recibo');
+    }
+  }
+
+  /** Navegador: menú Compartir del celular (iPhone y Android lo soportan) o, si no hay, descarga la imagen. */
+  async function compartirWeb() {
+    const dataUri = await captureRef(ref, { format: 'png', quality: 1, result: 'data-uri' });
+    const blob = await (await fetch(dataUri)).blob();
+    const archivo = new File([blob], `recibo-${recibo.numero}.png`, { type: 'image/png' });
+    const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
+    if (nav.canShare?.({ files: [archivo] })) {
+      await nav.share({ files: [archivo], title: `Recibo ${recibo.numero}` });
+    } else {
+      const a = document.createElement('a');
+      a.href = dataUri;
+      a.download = archivo.name;
+      a.click();
+      setError('Se descargó la imagen del recibo; adjúntala en WhatsApp.');
     }
   }
 
@@ -50,7 +71,7 @@ export function Recibo({ recibo, onListo }: { recibo: DatosRecibo; onListo: () =
         </View>
         {!!error && <Text style={e.error}>{error}</Text>}
         <Pressable style={[e.boton, { backgroundColor: '#16a34a' }]} onPress={compartir}>
-          <Text style={e.botonTexto}>Compartir recibo (WhatsApp)</Text>
+          <Text style={e.botonTexto}>{Platform.OS === 'web' ? 'Compartir o descargar recibo' : 'Compartir recibo (WhatsApp)'}</Text>
         </Pressable>
         <Pressable style={e.botonSec} onPress={onListo}><Text style={e.texto}>Volver a la ruta</Text></Pressable>
       </ScrollView>

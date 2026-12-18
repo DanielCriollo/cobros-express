@@ -1,4 +1,5 @@
 // Cola de envío: cada visita y pago se guarda primero en el teléfono y se sube cuando hay señal.
+import { Platform } from 'react-native';
 import { almacen, Pendiente } from './almacen';
 import { API, ErrorApi, llamar, VisitaDto } from './api';
 
@@ -46,7 +47,13 @@ export async function sincronizar(token: string): Promise<number> {
 
 async function subirFoto(token: string, visitaId: string, uri: string) {
   const form = new FormData();
-  form.append('foto', { uri, name: `${visitaId}.jpg`, type: 'image/jpeg' } as unknown as Blob);
+  if (Platform.OS === 'web') {
+    // En el navegador la foto es un blob: o data: URI; se convierte a archivo
+    const blob = await (await fetch(uri)).blob();
+    form.append('foto', new File([blob], `${visitaId}.jpg`, { type: 'image/jpeg' }));
+  } else {
+    form.append('foto', { uri, name: `${visitaId}.jpg`, type: 'image/jpeg' } as unknown as Blob);
+  }
   const r = await fetch(`${API}/visitas/${visitaId}/evidencia`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}` },

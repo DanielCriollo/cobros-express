@@ -1,5 +1,5 @@
 import {
-  CanActivate, ExecutionContext, Injectable, UnauthorizedException, createParamDecorator,
+  CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException, createParamDecorator,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
@@ -31,3 +31,8 @@ export class SesionGuard implements CanActivate {
 export const SesionActual = createParamDecorator(
   (_: unknown, ctx: ExecutionContext): Sesion => ctx.switchToHttp().getRequest().sesion,
 );
+
+/** Solo admin o supervisor pueden usar el panel de oficina. */
+export function exigirOficina(s: Sesion) {
+  if (s.rol !== 'admin' && s.rol !== 'supervisor') throw new ForbiddenException('Solo para la oficina');
+}

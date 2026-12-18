@@ -6,6 +6,8 @@ import { SaludController } from './salud/salud.controller.js';
 import { TareasController } from './tareas/tareas.controller.js';
 import { VisitasController } from './visitas/visitas.controller.js';
 import { YoController } from './yo/yo.controller.js';
+import { CierresController, PagosController } from './cierres/cierres.controller.js';
+import { PosicionesController } from './posiciones/posiciones.controller.js';
 
 @Module({
   imports: [
@@ -16,6 +18,7 @@ import { YoController } from './yo/yo.controller.js';
       signOptions: { expiresIn: '12h' },
     }),
   ],
-  controllers: [SaludController, AuthController, YoController, TareasController, VisitasController],
+  controllers: [SaludController, AuthController, YoController, TareasController, VisitasController,
+    PosicionesController, CierresController, PagosController],
 })
 export class AppModule {}

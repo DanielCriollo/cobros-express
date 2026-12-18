@@ -1,6 +1,7 @@
 # Cobros Express en el VPS. Igual que Home Express: todo escucha solo en 127.0.0.1
 # y el nginx del servidor publica https://cobros.forcefilters.com
 #   /api y /socket.io -> 127.0.0.1:8091 (API)
+#   /app              -> 127.0.0.1:8093 (app del cobrador en el navegador)
 #   todo lo demás     -> 127.0.0.1:8092 (panel)
 name: cobros-express
 services:
@@ -76,6 +77,15 @@ services:
     ports:
       - "127.0.0.1:8092:3000"
     mem_limit: 256m
+
+  # App del cobrador en el navegador: https://cobros.forcefilters.com/app
+  app:
+    build: { context: .., dockerfile: deploy/app.Dockerfile }
+    image: cobros-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8093:80"
+    mem_limit: 32m
 
 volumes:
   pgdata:

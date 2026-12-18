@@ -13,9 +13,11 @@ interface Props {
   onRefrescar: () => void;
   onAbrir: (t: Tarea) => void;
   onSalir: () => void;
+  jornada: boolean;
+  onJornada: () => void;
 }
 
-export function Ruta({ nombre, tareas, pendientes, conErrores, cargando, aviso, onRefrescar, onAbrir, onSalir }: Props) {
+export function Ruta({ nombre, tareas, pendientes, conErrores, cargando, aviso, onRefrescar, onAbrir, onSalir, jornada, onJornada }: Props) {
   const total = tareas.reduce((s, t) => s + (t.valor_esperado ?? 0), 0);
   const recaudado = tareas.reduce((s, t) => s + (t.recaudado ?? 0), 0);
   const hechas = tareas.filter((t) => t.estado !== 'pendiente' && t.estado !== 'en_camino').length;
@@ -41,6 +43,9 @@ export function Ruta({ nombre, tareas, pendientes, conErrores, cargando, aviso, 
           </Text>
         )}
         {!!aviso && <Text style={{ color: colores.ambar }}>{aviso}</Text>}
+        <Pressable style={[e.boton, { marginTop: 8, backgroundColor: jornada ? colores.rojo : colores.verde }]} onPress={onJornada}>
+          <Text style={e.botonTexto}>{jornada ? 'Terminar jornada' : 'Iniciar jornada (compartir ubicación)'}</Text>
+        </Pressable>
       </View>
       <FlatList
         data={tareas}

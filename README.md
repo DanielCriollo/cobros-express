@@ -10,7 +10,7 @@ Plan completo (stack, arquitectura, roadmap): https://claude.ai/artifact/UtCf15q
 | --- | --- |
 | `apps/api` | API NestJS (TypeScript). REST en `/api`, luego Socket.IO |
 | `apps/web` | Panel admin Next.js |
-| `apps/mobile` | App del cobrador, React Native con Expo (Android) |
+| `apps/mobile` | App del cobrador, React Native con Expo (Android y navegador en `/app`) |
 | `packages/db` | Migraciones SQL, script de migración y datos de prueba |
 | `deploy` | Docker Compose, nginx y script de despliegue para el VPS |
 
@@ -53,3 +53,19 @@ sudo docker compose up -d api web
 ```
 
 Actualizaciones desde tu PC: `sh deploy/desplegar.sh` (hace `git pull`, construye, migra y reinicia).
+
+## Direcciones
+
+- Panel de oficina: https://cobros.forcefilters.com (cobros de hoy, mapa en vivo, cierre de caja)
+- App del cobrador en el navegador: https://cobros.forcefilters.com/app
+- API: https://cobros.forcefilters.com/api
+
+## APK para Android
+
+```bash
+cd apps/mobile
+npx eas-cli@latest login          # cuenta gratuita de Expo
+npx eas-cli@latest build -p android --profile preview
+```
+
+EAS compila en la nube y entrega un enlace para descargar el `.apk`, que se instala directo en los teléfonos (sin Play Store). El GPS en segundo plano solo funciona en el APK; en el navegador la ubicación se envía mientras la página esté abierta.

@@ -6,13 +6,15 @@ import { ActivityIndicator, AppState, SafeAreaView } from 'react-native';
 import { almacen, Sesion } from './src/almacen';
 import { ErrorApi, llamar, Tarea, VisitaDto, Yo } from './src/api';
 import { encolar, sincronizar } from './src/cola';
+import { enviarPosiciones, iniciarJornada, jornadaActiva, reanudarSiHaceFalta, terminarJornada } from './src/gps';
 import { e } from './src/estilos';
 import { Login } from './src/pantallas/Login';
+import { MiDia } from './src/pantallas/MiDia';
 import { Recibo } from './src/pantallas/Recibo';
 import { Ruta } from './src/pantallas/Ruta';
 import { DatosRecibo, Visita } from './src/pantallas/Visita';
 
-type Vista = { tipo: 'ruta' } | { tipo: 'visita'; tarea: Tarea } | { tipo: 'recibo'; recibo: DatosRecibo };
+type Vista = { tipo: 'ruta' } | { tipo: 'visita'; tarea: Tarea } | { tipo: 'recibo'; recibo: DatosRecibo } | { tipo: 'mi-dia' };
 
 export default function App() {
   const [listo, setListo] = useState(false);
@@ -24,6 +26,7 @@ export default function App() {
   const [aviso, setAviso] = useState('');
   const [pendientes, setPendientes] = useState(0);
   const [conErrores, setConErrores] = useState(0);
+  const [jornada, setJornada] = useState(false);
 
   const contarCola = useCallback(async () => {
     const cola = await almacen.cola();
@@ -71,6 +74,8 @@ export default function App() {
         setSesion(s);
         setYo(await almacen.yo());
         setTareas(await almacen.tareas());
+        setJornada(await jornadaActiva());
+        reanudarSiHaceFalta().catch(() => {});
         refrescar(s);
       }
       setListo(true);
@@ -80,7 +85,10 @@ export default function App() {
   // Al volver a la app, intentar sincronizar
   useEffect(() => {
     const sub = AppState.addEventListener('change', (estado) => {
-      if (estado === 'active' && sesion) sincronizar(sesion.token).then(contarCola).catch(() => {});
+      if (estado === 'active' && sesion) {
+        sincronizar(sesion.token).then(contarCola).catch(() => {});
+        enviarPosiciones().catch(() => {});
+      }
     });
     return () => sub.remove();
   }, [sesion, contarCola]);
@@ -101,7 +109,23 @@ export default function App() {
     }
   }
 
+  async function cambiarJornada() {
+    if (jornada) {
+      await terminarJornada();
+      setJornada(false);
+      if (sesion) await sincronizar(sesion.token).catch(() => 0);
+      await contarCola();
+      setVista({ tipo: 'mi-dia' });
+    } else {
+      const motivo = await iniciarJornada();
+      if (motivo) setAviso(motivo);
+      else { setJornada(true); setAviso(''); }
+    }
+  }
+
   async function salir() {
+    if (jornada) await terminarJornada();
+    setJornada(false);
     await almacen.cerrarSesion();
     setSesion(null);
     setYo(null);
@@ -130,6 +154,8 @@ export default function App() {
   else if (!sesion) pantalla = <Login onEntrar={entrar} />;
   else if (vista.tipo === 'visita' && yo) {
     pantalla = <Visita tarea={vista.tarea} yo={yo} onCancelar={() => setVista({ tipo: 'ruta' })} onGuardar={guardarVisita} />;
+  } else if (vista.tipo === 'mi-dia') {
+    pantalla = <MiDia token={sesion.token} pendientes={pendientes} onVolver={() => setVista({ tipo: 'ruta' })} />;
   } else if (vista.tipo === 'recibo') {
     pantalla = <Recibo recibo={vista.recibo} onListo={() => setVista({ tipo: 'ruta' })} />;
   } else {
@@ -144,6 +170,8 @@ export default function App() {
         onRefrescar={() => refrescar(sesion)}
         onAbrir={(t) => yo && setVista({ tipo: 'visita', tarea: t })}
         onSalir={salir}
+        jornada={jornada}
+        onJornada={cambiarJornada}
       />
     );
   }

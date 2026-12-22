@@ -3,11 +3,12 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { useState } from 'react';
-import { Image, Pressable, SafeAreaView, ScrollView, Text, TextInput, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { RESULTADOS, RESULTADOS_CON_PAGO, Tarea, VisitaDto, Yo } from '../api';
 import { almacen } from '../almacen';
 import { pesos } from '../dinero';
 import { colores, e } from '../estilos';
+import { BotonIcono, Cabecera, Icono, Insignia, Tarjeta } from '../ui';
 
 export interface DatosRecibo {
   numero: string;
@@ -126,19 +127,41 @@ export function Visita({ tarea, yo, onCancelar, onGuardar }: Props) {
   }
 
   return (
-    <SafeAreaView style={e.pantalla}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 44, gap: 10 }}>
-        <Text style={e.titulo}>{tarea.cliente}</Text>
-        <Text style={e.suave}>{tarea.direccion}, {tarea.barrio}{tarea.telefono ? ` · Tel. ${tarea.telefono}` : ''}</Text>
-        <Text style={e.suave}>{tarea.cuenta} · {tarea.producto}</Text>
-        <Text style={e.texto}>Por cobrar hoy {pesos(tarea.valor_esperado)} · Saldo {pesos(tarea.saldo)}</Text>
-        {!!tarea.nota && <Text style={{ color: colores.ambar }}>{tarea.nota}</Text>}
+    <View style={e.pantalla}>
+      <Cabecera titulo={tarea.cliente} subtitulo={`${tarea.cuenta ?? ''} · ${tarea.producto ?? ''}`}
+        izquierda={<BotonIcono nombre="arrow-back" onPress={onCancelar} />} />
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 40 }}>
+        <Tarjeta>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={e.suave}>Por cobrar hoy</Text>
+              <Text style={{ color: colores.texto, fontSize: 22, fontWeight: '800' }}>{pesos(tarea.valor_esperado)}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={e.suave}>Saldo total</Text>
+              <Text style={{ color: colores.texto, fontSize: 22, fontWeight: '800' }}>{pesos(tarea.saldo)}</Text>
+            </View>
+          </View>
+          <View style={{ height: 1, backgroundColor: colores.borde, marginVertical: 6 }} />
+          <View style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+            <Icono nombre="location-outline" tam={16} color={colores.suave} />
+            <Text style={[e.suave, { flex: 1 }]}>{tarea.direccion}, {tarea.barrio}</Text>
+          </View>
+          {!!tarea.telefono && (
+            <Pressable onPress={() => Linking.openURL(`tel:${tarea.telefono}`)} style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+              <Icono nombre="call-outline" tam={16} color={colores.azul} />
+              <Text style={{ color: colores.azul, fontWeight: '600' }}>{tarea.telefono}</Text>
+            </Pressable>
+          )}
+          {!!tarea.documento && <Text style={e.suave}>CC {tarea.documento}</Text>}
+          {!!tarea.nota && <Insignia texto={tarea.nota} tono="ambar" />}
+        </Tarjeta>
 
         <Text style={e.subtitulo}>Resultado de la visita</Text>
         <View style={e.fila}>
           {resultados.map((r) => (
             <Pressable key={r} style={[e.chip, resultado === r && e.chipActivo]} onPress={() => elegir(r)}>
-              <Text style={e.texto}>{RESULTADOS[r] ?? r}</Text>
+              <Text style={{ color: resultado === r ? colores.azul : colores.texto, fontWeight: '600' }}>{RESULTADOS[r] ?? r}</Text>
             </Pressable>
           ))}
         </View>
@@ -161,7 +184,8 @@ export function Visita({ tarea, yo, onCancelar, onGuardar }: Props) {
 
         <Text style={e.subtitulo}>Evidencia{fotoObligatoria && conPago ? ' (obligatoria)' : ' (opcional)'}</Text>
         <Pressable style={e.botonSec} onPress={tomarFoto}>
-          <Text style={e.texto}>{foto ? 'Tomar otra foto' : 'Tomar foto (dinero, comprobante o fachada)'}</Text>
+          <Icono nombre="camera-outline" tam={18} color={colores.azul} />
+          <Text style={{ color: colores.azul, fontWeight: '600' }}>{foto ? 'Tomar otra foto' : 'Tomar foto (dinero, comprobante o fachada)'}</Text>
         </Pressable>
         {foto && <Image source={{ uri: foto }} style={{ width: '100%', height: 200, borderRadius: 8 }} resizeMode="cover" />}
 
@@ -170,10 +194,10 @@ export function Visita({ tarea, yo, onCancelar, onGuardar }: Props) {
 
         {!!error && <Text style={e.error}>{error}</Text>}
         <Pressable style={e.boton} onPress={guardar} disabled={guardando}>
+          <Icono nombre={conPago ? 'receipt-outline' : 'checkmark'} color="white" />
           <Text style={e.botonTexto}>{guardando ? 'Guardando…' : conPago ? 'Guardar y generar recibo' : 'Guardar visita'}</Text>
         </Pressable>
-        <Pressable style={e.botonSec} onPress={onCancelar}><Text style={e.texto}>Volver</Text></Pressable>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

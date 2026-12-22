@@ -5,6 +5,7 @@ import {
 import type { PoolClient } from 'pg';
 import { DbService } from '../db/db.service.js';
 import { Sesion, SesionActual, SesionGuard, exigirOficina } from '../auth/sesion.js';
+import { paginacion, patron, validarFecha } from '../comun/paginacion.js';
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const hoySql = `(now() AT TIME ZONE 'America/Bogota')::date`;
@@ -127,6 +128,52 @@ export class CierresController {
 @UseGuards(SesionGuard)
 export class PagosController {
   constructor(private readonly db: DbService) {}
+
+  /**
+   * GET /api/pagos?desde=&hasta=&cobrador=&estado=&buscar=&pagina=&por_pagina=  (oficina)
+   * Libro de recibos: todos los pagos del rango (por defecto, los últimos 30 días), paginados.
+   */
+  @Get()
+  async listar(
+    @SesionActual() s: Sesion,
+    @Query('desde') desde?: string,
+    @Query('hasta') hasta?: string,
+    @Query('cobrador') cobrador?: string,
+    @Query('estado') estado?: string,
+    @Query('buscar') buscar?: string,
+    @Query('pagina') pagina?: string,
+    @Query('por_pagina') porPagina?: string,
+  ) {
+    exigirOficina(s);
+    if (estado && !['valido', 'anulado'].includes(estado)) throw new BadRequestException('estado no válido');
+    const pag = paginacion(pagina, porPagina);
+    const params = [validarFecha(desde, 'desde'), validarFecha(hasta, 'hasta'), cobrador || null, estado || null, patron(buscar)];
+    const dia = `(p.recibido_en AT TIME ZONE 'America/Bogota')::date`;
+    const filtros = `${dia} >= coalesce($1::date, ${hoySql} - 29) AND ${dia} <= coalesce($2::date, ${hoySql})
+      AND ($3::uuid IS NULL OR p.cobrador_id = $3::uuid)
+      AND ($4::text IS NULL OR p.estado = $4)
+      AND ($5::text IS NULL OR p.numero_recibo ILIKE $5 OR c.nombres || ' ' || c.apellidos ILIKE $5
+           OR c.numero_documento ILIKE $5 OR cta.numero ILIKE $5)`;
+    const desdeSql = `FROM pago p JOIN cuenta_por_cobrar cta ON cta.id = p.cuenta_id JOIN cliente c ON c.id = cta.cliente_id
+      JOIN usuario u ON u.id = p.cobrador_id`;
+    return this.db.conEmpresa(s.empresaId, async (db) => {
+      const { rows: [tot] } = await db.query(
+        `SELECT count(*)::int AS n, coalesce(sum(p.valor) FILTER (WHERE p.estado = 'valido'), 0)::float8 AS total,
+                count(*) FILTER (WHERE p.estado = 'anulado')::int AS anulados
+         ${desdeSql} WHERE ${filtros}`, params);
+      const { rows } = await db.query(
+        `SELECT p.id, p.numero_recibo, p.valor::float8 AS valor, p.recibido_en, p.estado, p.motivo_anulacion,
+                p.evidencia_url IS NOT NULL AS con_evidencia, p.cierre_id IS NOT NULL AS cerrado,
+                u.nombre AS cobrador, cta.id AS cuenta_id, cta.numero AS cuenta, cta.descripcion AS producto,
+                c.nombres || ' ' || c.apellidos AS cliente, c.numero_documento AS documento
+         ${desdeSql} WHERE ${filtros}
+         ORDER BY p.recibido_en DESC LIMIT $6 OFFSET $7`,
+        [...params, pag.limite, pag.desplazamiento],
+      );
+      return { pagina: pag.pagina, por_pagina: pag.por_pagina, total_filas: tot.n, total_valor: tot.total,
+        anulados: tot.anulados, filas: rows };
+    });
+  }
 
   /**
    * POST /api/pagos/:id/anular  (oficina)  { motivo }

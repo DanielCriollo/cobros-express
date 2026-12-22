@@ -1,27 +1,39 @@
-// App del cobrador: ruta del día, registro de visitas y pagos (funciona sin señal) y recibo para WhatsApp.
-// Pendiente: GPS en segundo plano durante la jornada y cierre de caja.
+// App del cobrador: inicio con el resumen del día, ruta, caja y perfil en un menú inferior.
+// Registra visitas y pagos sin señal (cola local), genera el recibo para WhatsApp y comparte la ubicación en la jornada.
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, SafeAreaView } from 'react-native';
+import { ActivityIndicator, AppState, Pressable, Text, View } from 'react-native';
 import { almacen, Sesion } from './src/almacen';
 import { ErrorApi, llamar, Tarea, VisitaDto, Yo } from './src/api';
 import { encolar, sincronizar } from './src/cola';
 import { enviarPosiciones, iniciarJornada, jornadaActiva, reanudarSiHaceFalta, terminarJornada } from './src/gps';
-import { e } from './src/estilos';
+import { colores, e } from './src/estilos';
+import { Caja } from './src/pantallas/Caja';
+import { DiaAgenda, Inicio } from './src/pantallas/Inicio';
 import { Login } from './src/pantallas/Login';
-import { MiDia } from './src/pantallas/MiDia';
+import { Perfil } from './src/pantallas/Perfil';
 import { Recibo } from './src/pantallas/Recibo';
 import { Ruta } from './src/pantallas/Ruta';
 import { DatosRecibo, Visita } from './src/pantallas/Visita';
+import { Icono, NombreIcono } from './src/ui';
 
-type Vista = { tipo: 'ruta' } | { tipo: 'visita'; tarea: Tarea } | { tipo: 'recibo'; recibo: DatosRecibo } | { tipo: 'mi-dia' };
+type Pestana = 'inicio' | 'ruta' | 'caja' | 'perfil';
+type Vista = { tipo: 'pestanas' } | { tipo: 'visita'; tarea: Tarea } | { tipo: 'recibo'; recibo: DatosRecibo };
+const PESTANAS: Array<[Pestana, string, NombreIcono, NombreIcono]> = [
+  ['inicio', 'Inicio', 'home', 'home-outline'],
+  ['ruta', 'Ruta', 'map', 'map-outline'],
+  ['caja', 'Mi caja', 'wallet', 'wallet-outline'],
+  ['perfil', 'Perfil', 'person', 'person-outline'],
+];
 
 export default function App() {
   const [listo, setListo] = useState(false);
   const [sesion, setSesion] = useState<Sesion | null>(null);
   const [yo, setYo] = useState<Yo | null>(null);
   const [tareas, setTareas] = useState<Tarea[]>([]);
-  const [vista, setVista] = useState<Vista>({ tipo: 'ruta' });
+  const [vista, setVista] = useState<Vista>({ tipo: 'pestanas' });
+  const [pestana, setPestana] = useState<Pestana>('inicio');
+  const [agenda, setAgenda] = useState<DiaAgenda[]>([]);
   const [cargando, setCargando] = useState(false);
   const [aviso, setAviso] = useState('');
   const [pendientes, setPendientes] = useState(0);
@@ -50,6 +62,7 @@ export default function App() {
       const combinadas = nuevas.map((t) => (locales.has(t.id) && viejas.get(t.id)) || t);
       setYo(nuevoYo);
       setTareas(combinadas);
+      llamar<DiaAgenda[]>('/tareas/agenda', s.token).then(setAgenda).catch(() => {});
       await almacen.guardarYo(nuevoYo);
       await almacen.guardarTareas(combinadas);
       setAviso('');
@@ -115,7 +128,8 @@ export default function App() {
       setJornada(false);
       if (sesion) await sincronizar(sesion.token).catch(() => 0);
       await contarCola();
-      setVista({ tipo: 'mi-dia' });
+      setVista({ tipo: 'pestanas' });
+      setPestana('caja');
     } else {
       const motivo = await iniciarJornada();
       if (motivo) setAviso(motivo);
@@ -130,6 +144,8 @@ export default function App() {
     setSesion(null);
     setYo(null);
     setTareas([]);
+    setVista({ tipo: 'pestanas' });
+    setPestana('inicio');
   }
 
   async function guardarVisita(visita: VisitaDto, foto: string | null, recibo: DatosRecibo | null) {
@@ -145,41 +161,67 @@ export default function App() {
     setTareas(nuevas);
     await almacen.guardarTareas(nuevas);
     await contarCola();
-    setVista(recibo ? { tipo: 'recibo', recibo } : { tipo: 'ruta' });
+    setVista(recibo ? { tipo: 'recibo', recibo } : { tipo: 'pestanas' });
     if (sesion) sincronizar(sesion.token).then(contarCola).catch(() => {});
   }
 
+  const abrir = (t: Tarea) => yo && setVista({ tipo: 'visita', tarea: t });
   let pantalla;
-  if (!listo) pantalla = <SafeAreaView style={e.centro}><ActivityIndicator /></SafeAreaView>;
+  if (!listo) pantalla = <View style={e.centro}><ActivityIndicator color={colores.azul} /></View>;
   else if (!sesion) pantalla = <Login onEntrar={entrar} />;
   else if (vista.tipo === 'visita' && yo) {
-    pantalla = <Visita tarea={vista.tarea} yo={yo} onCancelar={() => setVista({ tipo: 'ruta' })} onGuardar={guardarVisita} />;
-  } else if (vista.tipo === 'mi-dia') {
-    pantalla = <MiDia token={sesion.token} pendientes={pendientes} onVolver={() => setVista({ tipo: 'ruta' })} />;
+    pantalla = <Visita tarea={vista.tarea} yo={yo} onCancelar={() => setVista({ tipo: 'pestanas' })} onGuardar={guardarVisita} />;
   } else if (vista.tipo === 'recibo') {
-    pantalla = <Recibo recibo={vista.recibo} onListo={() => setVista({ tipo: 'ruta' })} />;
+    pantalla = <Recibo recibo={vista.recibo} onListo={() => setVista({ tipo: 'pestanas' })} />;
   } else {
+    let contenido;
+    if (pestana === 'ruta') {
+      contenido = <Ruta tareas={tareas} cargando={cargando} onRefrescar={() => refrescar(sesion)} onAbrir={abrir} />;
+    } else if (pestana === 'caja') {
+      contenido = <Caja token={sesion.token} pendientes={pendientes} />;
+    } else if (pestana === 'perfil') {
+      contenido = (
+        <Perfil nombre={sesion.nombre} yo={yo} pendientes={pendientes} conErrores={conErrores} jornada={jornada}
+          onSincronizar={() => refrescar(sesion)} onSalir={salir} />
+      );
+    } else {
+      contenido = (
+        <Inicio nombre={sesion.nombre} empresa={yo?.empresa.nombre ?? ''} tareas={tareas} agenda={agenda} pendientes={pendientes}
+          conErrores={conErrores} cargando={cargando} aviso={aviso} jornada={jornada} onJornada={cambiarJornada}
+          onRefrescar={() => refrescar(sesion)} onAbrir={abrir} onIrRuta={() => setPestana('ruta')} />
+      );
+    }
+    const porVisitar = tareas.filter((t) => t.estado === 'pendiente' || t.estado === 'en_camino').length;
     pantalla = (
-      <Ruta
-        nombre={sesion.nombre}
-        tareas={tareas}
-        pendientes={pendientes}
-        conErrores={conErrores}
-        cargando={cargando}
-        aviso={aviso}
-        onRefrescar={() => refrescar(sesion)}
-        onAbrir={(t) => yo && setVista({ tipo: 'visita', tarea: t })}
-        onSalir={salir}
-        jornada={jornada}
-        onJornada={cambiarJornada}
-      />
+      <View style={{ flex: 1, backgroundColor: colores.fondo }}>
+        <View style={{ flex: 1 }}>{contenido}</View>
+        <View style={{ flexDirection: 'row', backgroundColor: 'white', borderTopWidth: 1, borderColor: colores.borde, paddingBottom: 8, paddingTop: 6 }}>
+          {PESTANAS.map(([k, texto, lleno, vacio]) => {
+            const activa = pestana === k;
+            const globo = k === 'ruta' ? porVisitar : k === 'perfil' ? pendientes : 0;
+            return (
+              <Pressable key={k} onPress={() => setPestana(k)} style={{ flex: 1, alignItems: 'center', paddingVertical: 4, gap: 2 }}>
+                <View>
+                  <Icono nombre={activa ? lleno : vacio} tam={24} color={activa ? colores.azul : colores.tenue} />
+                  {globo > 0 && (
+                    <View style={{ position: 'absolute', top: -4, right: -12, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: k === 'perfil' ? colores.ambar : colores.azul, alignItems: 'center', justifyContent: 'center' }}>
+                      <Text style={{ color: 'white', fontSize: 10, fontWeight: '800' }}>{globo}</Text>
+                    </View>
+                  )}
+                </View>
+                <Text style={{ fontSize: 11, fontWeight: activa ? '700' : '500', color: activa ? colores.azul : colores.suave }}>{texto}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
     );
   }
 
   return (
     <>
       {pantalla}
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
     </>
   );
 }

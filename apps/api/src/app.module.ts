@@ -8,6 +8,9 @@ import { VisitasController } from './visitas/visitas.controller.js';
 import { YoController } from './yo/yo.controller.js';
 import { CierresController, PagosController } from './cierres/cierres.controller.js';
 import { PosicionesController } from './posiciones/posiciones.controller.js';
+import { TableroController } from './tablero/tablero.controller.js';
+import { CuentasController } from './cuentas/cuentas.controller.js';
+import { CobradoresController } from './cobradores/cobradores.controller.js';
 
 @Module({
   imports: [
@@ -19,6 +22,7 @@ import { PosicionesController } from './posiciones/posiciones.controller.js';
     }),
   ],
   controllers: [SaludController, AuthController, YoController, TareasController, VisitasController,
-    PosicionesController, CierresController, PagosController],
+    PosicionesController, CierresController, PagosController, TableroController, CuentasController,
+    CobradoresController],
 })
 export class AppModule {}

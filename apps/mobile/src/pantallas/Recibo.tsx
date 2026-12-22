@@ -1,9 +1,10 @@
 import * as Sharing from 'expo-sharing';
 import { ComponentRef, useRef, useState } from 'react';
-import { Platform, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { enLetras, pesos } from '../dinero';
 import { colores, e } from '../estilos';
+import { BotonIcono, Cabecera, Icono } from '../ui';
 import type { DatosRecibo } from './Visita';
 
 /** Recibo como imagen PNG: el botón abre el menú Compartir de Android y el cobrador elige el chat de WhatsApp. */
@@ -49,9 +50,15 @@ export function Recibo({ recibo, onListo }: { recibo: DatosRecibo; onListo: () =
   );
 
   return (
-    <SafeAreaView style={e.pantalla}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 44, gap: 12 }}>
-        <View ref={ref} collapsable={false} style={{ backgroundColor: 'white', padding: 20, borderRadius: 8, gap: 6 }}>
+    <View style={e.pantalla}>
+      <Cabecera titulo="Recibo generado" subtitulo={`N.º ${recibo.numero} · ${pesos(recibo.valor)}`}
+        izquierda={<BotonIcono nombre="close" onPress={onListo} />} />
+      <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}>
+        <View style={{ flexDirection: 'row', gap: 10, backgroundColor: colores.verdeClaro, borderRadius: 12, padding: 12, alignItems: 'center' }}>
+          <Icono nombre="checkmark-circle" color={colores.verde} />
+          <Text style={{ color: colores.verde, flex: 1 }}>Pago guardado. Envíale el recibo al cliente por WhatsApp.</Text>
+        </View>
+        <View ref={ref} collapsable={false} style={{ backgroundColor: 'white', padding: 20, borderRadius: 12, gap: 6, borderWidth: 1, borderColor: '#e2e8f0' }}>
           <Text style={{ fontSize: 18, fontWeight: '700', color: colores.texto, textAlign: 'center' }}>{recibo.encabezado ?? recibo.empresa}</Text>
           {!!recibo.nit && <Text style={{ color: '#475569', textAlign: 'center' }}>NIT {recibo.nit}</Text>}
           <Text style={{ fontWeight: '600', color: colores.texto, textAlign: 'center', marginTop: 6 }}>RECIBO DE CAJA N.º {recibo.numero}</Text>
@@ -71,10 +78,11 @@ export function Recibo({ recibo, onListo }: { recibo: DatosRecibo; onListo: () =
         </View>
         {!!error && <Text style={e.error}>{error}</Text>}
         <Pressable style={[e.boton, { backgroundColor: '#16a34a' }]} onPress={compartir}>
+          <Icono nombre="logo-whatsapp" color="white" />
           <Text style={e.botonTexto}>{Platform.OS === 'web' ? 'Compartir o descargar recibo' : 'Compartir recibo (WhatsApp)'}</Text>
         </Pressable>
-        <Pressable style={e.botonSec} onPress={onListo}><Text style={e.texto}>Volver a la ruta</Text></Pressable>
+        <Pressable style={e.botonSec} onPress={onListo}><Text style={{ color: colores.texto, fontWeight: '600' }}>Seguir con la ruta</Text></Pressable>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

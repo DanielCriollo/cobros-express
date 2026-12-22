@@ -4,6 +4,9 @@ import "leaflet/dist/leaflet.css";
 import type * as Leaflet from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { ESTADOS, Panel, pesos, useApi } from "@/lib/panel";
+import { Avatar, Barra } from "@/lib/ui";
+
+const enLinea = (f: string | null) => !!f && Date.now() - Date.parse(f) < 15 * 60_000;
 
 interface Ultima {
   cobrador_id: string;
@@ -120,30 +123,42 @@ function MapaEnVivo() {
   }, [elegido, tareas, api]);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 gap-4 p-6 text-slate-900">
-      <aside className="w-72 shrink-0 space-y-2">
-        <h1 className="text-xl font-semibold">Mapa en vivo</h1>
-        <p className="text-sm text-slate-600">Se actualiza cada 15 segundos. Toca un cobrador para ver su ruta.</p>
+    <main className="flex w-full flex-1 flex-col gap-4 p-4 text-slate-900 sm:p-8 lg:flex-row">
+      <aside className="flex w-full shrink-0 flex-col gap-2 lg:max-h-[calc(100vh-8rem)] lg:w-80">
+        <h1 className="text-2xl font-semibold tracking-tight">Mapa en vivo</h1>
+        <p className="text-sm text-slate-600">Se actualiza cada 15 segundos. Toca un cobrador para ver su recorrido y sus visitas.</p>
+        <div className="flex-1 space-y-2 overflow-y-auto pr-1">
         {error && <p className="text-sm text-red-600">{error}</p>}
         {ultimas.map((u) => (
           <button key={u.cobrador_id} onClick={() => {
             setElegido(u.cobrador_id);
             if (u.lat != null && u.lon != null) mapa.current?.setView([u.lat, u.lon], 14);
           }}
-            className={`block w-full rounded-lg border p-3 text-left text-sm ${elegido === u.cobrador_id ? "border-blue-600 bg-blue-50" : "border-slate-200 bg-white"}`}>
-            <div className="font-medium">{u.nombre}</div>
-            <div className="text-slate-600">{hace(u.registrada_en)}{u.bateria != null ? ` · batería ${u.bateria}%` : ""}</div>
-            <div className="text-slate-600">{u.visitadas} de {u.tareas} visitas · {pesos.format(u.recaudado)}</div>
+            className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left text-sm shadow-sm ${elegido === u.cobrador_id ? "border-blue-600 bg-blue-50 ring-2 ring-blue-600/20" : "border-slate-200 bg-white hover:border-slate-300"}`}>
+            <span className="relative">
+              <Avatar nombre={u.nombre} className="h-9 w-9 text-xs" />
+              <span className={`absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full ring-2 ring-white ${enLinea(u.registrada_en) ? "bg-emerald-500" : "bg-slate-300"}`} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-medium">{u.nombre}</span>
+              <span className="block text-xs text-slate-600">{hace(u.registrada_en)}{u.bateria != null ? ` · batería ${u.bateria}%` : ""}</span>
+              <span className="mt-1.5 flex items-center gap-2">
+                <Barra valor={u.tareas ? (u.visitadas / u.tareas) * 100 : 0} className="flex-1" />
+                <span className="text-xs tabular-nums text-slate-600">{u.visitadas}/{u.tareas}</span>
+              </span>
+              <span className="mt-1 block text-xs font-medium text-emerald-700">{pesos.format(u.recaudado)}</span>
+            </span>
           </button>
         ))}
-        <div className="space-y-1 pt-2 text-xs text-slate-600">
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-600">
           {Object.entries(COLOR).map(([k, c]) => (
             <div key={k} className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full" style={{ background: c }} />{ESTADOS[k]}</div>
           ))}
           <div className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full bg-slate-400" />Pendiente</div>
         </div>
       </aside>
-      <div ref={div} className="min-h-[600px] flex-1 rounded-xl border border-slate-200" />
+      <div ref={div} className="min-h-[600px] flex-1 overflow-hidden rounded-xl border border-slate-200 shadow-sm" />
     </main>
   );
 }

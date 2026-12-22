@@ -22,13 +22,22 @@ Requisitos: Node 22, pnpm 10 (`corepack enable`), Docker.
 pnpm install
 pnpm dev:db          # PostgreSQL + PostGIS (puerto 5433) y Redis (6380)
 pnpm db:migrate      # crea tablas, RLS y el rol cobros_app
-pnpm db:seed         # empresa "demo" con 10 cobradores y 450 clientes ficticios
+pnpm db:seed         # empresa "demo": 60 días de operación simulada, 900 clientes, 12 cobradores
 pnpm dev:api         # http://localhost:3000/api/salud
 pnpm dev:web         # http://localhost:3001  (reenvía /api a la API)
 pnpm dev:mobile      # Expo; copiar apps/mobile/.env.example a .env con la IP de tu PC
 ```
 
-Acceso de prueba: empresa `demo`, `admin@demo.co` / `demo1234`. Cobradores: `cobrador1@demo.co` a `cobrador10@demo.co`, misma clave.
+Acceso de prueba: empresa `demo`, `admin@demo.co` / `demo1234` (también `supervisor@demo.co`). Cobradores: `cobrador1@demo.co` a `cobrador12@demo.co`, misma clave.
+
+El seed simula la operación día a día: ventas a crédito con cuotas semanales, quincenales y mensuales; clientes puntuales,
+irregulares y morosos; visitas con su resultado, pagos con recibo consecutivo por cobrador, algunas anulaciones, cierres de
+caja con faltantes ocasionales, ausencias con reasignación, el recorrido GPS de hoy y la agenda de los próximos días.
+Cada vez que corre, borra y recrea solo la empresa `demo`. El volumen se ajusta con variables de entorno:
+
+```bash
+SEED_CLIENTES=900 SEED_COBRADORES=12 SEED_DIAS_HISTORIA=60 SEED_DIAS_FUTURO=14 pnpm db:seed
+```
 
 ## Multiempresa
 

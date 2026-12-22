@@ -1,12 +1,13 @@
 import { ReactNode, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, TextStyle, View } from 'react-native';
 import { colores, e } from '../estilos';
 import { Icono, NombreIcono } from '../ui';
 
 export function Login({ onEntrar }: { onEntrar: (empresa: string, email: string, clave: string) => Promise<string | null> }) {
-  const [empresa, setEmpresa] = useState('');
-  const [email, setEmail] = useState('');
-  const [clave, setClave] = useState('');
+  // Datos de prueba ya escritos mientras estamos en piloto: solo hay que tocar Entrar
+  const [empresa, setEmpresa] = useState('demo');
+  const [email, setEmail] = useState('cobrador1@demo.co');
+  const [clave, setClave] = useState('demo1234');
   const [verClave, setVerClave] = useState(false);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -63,4 +64,5 @@ function Campo({ icono, children }: { icono: NombreIcono; children: ReactNode })
     </View>
   );
 }
-const input = { flex: 1, paddingVertical: 14, paddingHorizontal: 10, fontSize: 16, color: colores.texto } as const;
+// outlineStyle quita el recuadro negro de foco que el navegador dibuja encima del campo
+const input = { flex: 1, paddingVertical: 14, paddingHorizontal: 10, fontSize: 16, color: colores.texto, outlineStyle: 'none' } as unknown as TextStyle;

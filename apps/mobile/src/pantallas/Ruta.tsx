@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, ScrollView, Text, TextInput, TextStyle, View } from 'react-native';
 import { ESTADOS, Tarea } from '../api';
 import { pesos } from '../dinero';
 import { colores, sombra } from '../estilos';
@@ -41,7 +41,7 @@ export function Ruta({ tareas, cargando, onRefrescar, onAbrir }: Props) {
         <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 12, paddingHorizontal: 12 }}>
           <Icono nombre="search" tam={18} color="#cbd5e1" />
           <TextInput value={buscar} onChangeText={setBuscar} placeholder="Buscar cliente, dirección o cédula" placeholderTextColor="#94a3b8"
-            style={{ flex: 1, color: 'white', paddingVertical: 11, paddingHorizontal: 8, fontSize: 15 }} />
+            style={{ flex: 1, color: 'white', paddingVertical: 11, paddingHorizontal: 8, fontSize: 15, outlineStyle: 'none' } as unknown as TextStyle} />
           {!!buscar && <Pressable onPress={() => setBuscar('')}><Icono nombre="close-circle" tam={18} color="#cbd5e1" /></Pressable>}
         </View>
       </Cabecera>

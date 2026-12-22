@@ -126,13 +126,13 @@ export function Panel({ children }: { children: ReactNode }) {
               <p className="mt-1 text-sm text-slate-600">Panel de oficina para administradores y supervisores.</p>
             </div>
             <label className="block text-sm font-medium text-slate-700">Empresa
-              <input name="empresa" required autoComplete="organization" placeholder="Código de tu empresa" className={campo} />
+              <input name="empresa" defaultValue="demo" required autoComplete="organization" placeholder="Código de tu empresa" className={campo} />
             </label>
             <label className="block text-sm font-medium text-slate-700">Correo
-              <input name="email" type="email" required autoComplete="username" placeholder="nombre@empresa.co" className={campo} />
+              <input name="email" type="email" defaultValue="admin@demo.co" required autoComplete="username" placeholder="nombre@empresa.co" className={campo} />
             </label>
             <label className="block text-sm font-medium text-slate-700">Clave
-              <input name="clave" type="password" required autoComplete="current-password" className={campo} />
+              <input name="clave" type="password" defaultValue="demo1234" required autoComplete="current-password" className={campo} />
             </label>
             {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
             <button disabled={entrando} className="h-11 w-full rounded-lg bg-blue-600 font-medium text-white hover:bg-blue-700 disabled:opacity-60">

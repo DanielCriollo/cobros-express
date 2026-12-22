@@ -6,7 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import { ESTADOS, Panel, pesos, useApi } from "@/lib/panel";
 import { Avatar, Barra } from "@/lib/ui";
 
-const enLinea = (f: string | null) => !!f && Date.now() - Date.parse(f) < 15 * 60_000;
+/** Estado de la señal del cobrador: activo (< 5 min), reciente (< 30 min) o sin señal. */
+function senal(f: string | null) {
+  const min = f ? (Date.now() - Date.parse(f)) / 60_000 : Infinity;
+  if (min < 5) return { color: "#10b981", texto: "Activo", clase: "latido" };
+  if (min < 30) return { color: "#f59e0b", texto: "Señal reciente", clase: "latido latido-lento" };
+  return { color: "#94a3b8", texto: "Sin señal", clase: "" };
+}
 
 interface Ultima {
   cobrador_id: string;
@@ -89,12 +95,13 @@ function MapaEnVivo() {
     capa.clearLayers();
     for (const u of ultimas) {
       if (u.lat == null || u.lon == null) continue;
-      const viejo = !u.registrada_en || Date.now() - Date.parse(u.registrada_en) > 15 * 60_000;
+      const sn = senal(u.registrada_en);
       const corto = u.nombre.split(" ").filter((w) => !w.endsWith(".")).slice(0, 2).join(" ");
       const icono = mod.divIcon({
         className: "",
         iconSize: [0, 0],
-        html: `<div style="display:inline-block;transform:translate(-50%,-50%);background:${viejo ? "#64748b" : "#1d4ed8"};color:white;border:2px solid white;border-radius:9999px;padding:2px 8px;font:600 12px sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.4)">${esc(corto)}</div>`,
+        html: `<div style="display:inline-flex;align-items:center;gap:6px;transform:translate(-50%,-50%);background:${sn.clase ? "#1d4ed8" : "#64748b"};color:white;border:2px solid white;border-radius:9999px;padding:2px 8px 2px 6px;font:600 12px sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.4)">` +
+          `<span class="${sn.clase}" style="position:relative;display:inline-block;width:9px;height:9px;border-radius:9999px;background:${sn.color};color:${sn.color};box-shadow:0 0 0 1.5px white"></span>${esc(corto)}</div>`,
       });
       mod.marker([u.lat, u.lon], { icon: icono })
         .bindPopup(`<b>${esc(u.nombre)}</b><br>${hace(u.registrada_en)}<br>${u.visitadas} de ${u.tareas} visitas · ${pesos.format(u.recaudado)}`)
@@ -137,7 +144,8 @@ function MapaEnVivo() {
             className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left text-sm shadow-sm ${elegido === u.cobrador_id ? "border-blue-600 bg-blue-50 ring-2 ring-blue-600/20" : "border-slate-200 bg-white hover:border-slate-300"}`}>
             <span className="relative">
               <Avatar nombre={u.nombre} className="h-9 w-9 text-xs" />
-              <span className={`absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full ring-2 ring-white ${enLinea(u.registrada_en) ? "bg-emerald-500" : "bg-slate-300"}`} />
+              <span className={`absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full ring-2 ring-white ${senal(u.registrada_en).clase}`}
+                style={{ background: senal(u.registrada_en).color, color: senal(u.registrada_en).color }} title={senal(u.registrada_en).texto} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{u.nombre}</span>
@@ -156,6 +164,11 @@ function MapaEnVivo() {
             <div key={k} className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full" style={{ background: c }} />{ESTADOS[k]}</div>
           ))}
           <div className="flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full bg-slate-400" />Pendiente</div>
+          <div className="mt-1 flex w-full flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-2">
+            {[["Activo", "#10b981", "latido"], ["Señal reciente", "#f59e0b", "latido latido-lento"], ["Sin señal", "#94a3b8", ""]].map(([t, c, k]) => (
+              <div key={t} className="flex items-center gap-2"><span className={`relative inline-block h-3 w-3 rounded-full ${k}`} style={{ background: c, color: c }} />{t}</div>
+            ))}
+          </div>
         </div>
       </aside>
       <div ref={div} className="min-h-[600px] flex-1 overflow-hidden rounded-xl border border-slate-200 shadow-sm" />

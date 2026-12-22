@@ -11,17 +11,19 @@ import { colores, e } from './src/estilos';
 import { Caja } from './src/pantallas/Caja';
 import { DiaAgenda, Inicio } from './src/pantallas/Inicio';
 import { Login } from './src/pantallas/Login';
+import { MapaRuta } from './src/pantallas/MapaRuta';
 import { Perfil } from './src/pantallas/Perfil';
 import { Recibo } from './src/pantallas/Recibo';
 import { Ruta } from './src/pantallas/Ruta';
 import { DatosRecibo, Visita } from './src/pantallas/Visita';
 import { Icono, NombreIcono } from './src/ui';
 
-type Pestana = 'inicio' | 'ruta' | 'caja' | 'perfil';
+type Pestana = 'inicio' | 'ruta' | 'mapa' | 'caja' | 'perfil';
 type Vista = { tipo: 'pestanas' } | { tipo: 'visita'; tarea: Tarea } | { tipo: 'recibo'; recibo: DatosRecibo };
 const PESTANAS: Array<[Pestana, string, NombreIcono, NombreIcono]> = [
   ['inicio', 'Inicio', 'home', 'home-outline'],
-  ['ruta', 'Ruta', 'map', 'map-outline'],
+  ['ruta', 'Ruta', 'list', 'list-outline'],
+  ['mapa', 'Mapa', 'map', 'map-outline'],
   ['caja', 'Mi caja', 'wallet', 'wallet-outline'],
   ['perfil', 'Perfil', 'person', 'person-outline'],
 ];
@@ -177,6 +179,8 @@ export default function App() {
     let contenido;
     if (pestana === 'ruta') {
       contenido = <Ruta tareas={tareas} cargando={cargando} onRefrescar={() => refrescar(sesion)} onAbrir={abrir} />;
+    } else if (pestana === 'mapa') {
+      contenido = <MapaRuta tareas={tareas} onAbrir={abrir} />;
     } else if (pestana === 'caja') {
       contenido = <Caja token={sesion.token} pendientes={pendientes} />;
     } else if (pestana === 'perfil') {

@@ -23,7 +23,7 @@ interface Tarea { id: string; cobrador_id: string | null; cliente: string; estad
 interface Punto { lat: number; lon: number }
 
 const COLOR: Record<string, string> = { cobrado: "#16a34a", abono: "#2563eb", no_pago: "#dc2626", promesa: "#d97706" };
-const BOGOTA: [number, number] = [4.68, -74.1];
+const CENTRO: [number, number] = [1.2136, -77.2811]; // centro por defecto: Pasto
 
 function hace(fecha: string | null) {
   if (!fecha) return "sin señal hoy";
@@ -54,7 +54,7 @@ function MapaEnVivo() {
     import("leaflet").then((mod) => {
       if (!vivo || !div.current || mapa.current) return;
       L.current = mod;
-      const m = mod.map(div.current).setView(BOGOTA, 12);
+      const m = mod.map(div.current).setView(CENTRO, 12);
       mod.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',

@@ -1,4 +1,4 @@
-// Datos de prueba realistas para la empresa "demo" (electrodomésticos a crédito, puerta a puerta, Bogotá).
+// Datos de prueba realistas para la empresa "demo" (electrodomésticos a crédito, puerta a puerta, Pasto - Nariño).
 // Simula la operación día a día: ventas, cuotas, tareas, visitas, pagos con recibo, anulaciones, cierres de caja,
 // ausencias con reasignación, recorridos GPS de hoy y la agenda de los próximos días.
 //
@@ -20,11 +20,12 @@ const DIAS_HISTORIA = Number(process.env.SEED_DIAS_HISTORIA ?? 60);
 const DIAS_FUTURO = Number(process.env.SEED_DIAS_FUTURO ?? 14);
 const HORA_INICIO = 7.5; // la jornada arranca 7:30 a. m.
 
+// Pasto (Nariño): cuatro zonas de cobro con barrios reales y su centro aproximado
 const ZONAS = [
-  { nombre: 'Kennedy', lat: 4.628, lon: -74.153, barrios: ['Castilla', 'Timiza', 'Patio Bonito', 'Kennedy Central', 'Américas'] },
-  { nombre: 'Suba', lat: 4.741, lon: -74.083, barrios: ['Suba Rincón', 'Tibabuyes', 'Lisboa', 'Suba Centro', 'Gaitana'] },
-  { nombre: 'Bosa', lat: 4.618, lon: -74.193, barrios: ['Bosa Centro', 'El Recreo', 'Laureles', 'Piamonte', 'Naranjos'] },
-  { nombre: 'Engativá', lat: 4.705, lon: -74.112, barrios: ['Minuto de Dios', 'Garcés Navas', 'Villas de Granada', 'Álamos', 'Boyacá Real'] },
+  { nombre: 'Centro', lat: 1.2140, lon: -77.2790, barrios: ['San Andrés', 'Las Cuadras', 'Santiago', 'Bomboná', 'San Felipe', 'Obrero'] },
+  { nombre: 'Norte', lat: 1.2290, lon: -77.2850, barrios: ['Torobajo', 'Pandiaco', 'La Aurora', 'Juanoy', 'Morasurco', 'Panamericano'] },
+  { nombre: 'Sur', lat: 1.1985, lon: -77.2770, barrios: ['Chapal', 'El Ejido', 'Santa Bárbara', 'Caicedonia', 'Lorenzo de Aldana', 'Mijitayo'] },
+  { nombre: 'Oriente', lat: 1.2125, lon: -77.2635, barrios: ['Santa Mónica', 'El Tejar', 'Corazón de Jesús', 'La Carolina', 'Villa Lucía', 'Pucalpa'] },
 ];
 const PRODUCTOS: Array<[string, number]> = [
   ['Nevera Haceb 250 L', 1_890_000], ['Nevera Mabe 400 L', 2_690_000], ['Televisor Samsung 50"', 2_150_000],
@@ -172,16 +173,19 @@ try {
     const cob = c % COBRADORES;
     const zi = cobradores[cob].zona;
     const z = ZONAS[zi];
-    const lat = z.lat + faker.number.float({ min: -0.022, max: 0.022 });
-    const lon = z.lon + faker.number.float({ min: -0.022, max: 0.022 });
+    const lat = z.lat + faker.number.float({ min: -0.007, max: 0.007 });
+    const lon = z.lon + faker.number.float({ min: -0.007, max: 0.007 });
     let doc = faker.string.numeric({ length: 10, allowLeadingZeros: false });
     while (documentos.has(doc)) doc = faker.string.numeric({ length: 10, allowLeadingZeros: false });
     documentos.add(doc);
     const clienteId = randomUUID();
-    const direccion = `${faker.helpers.arrayElement(['Cra', 'Cl', 'Diag', 'Tv', 'Av Cra', 'Av Cl'])} ${faker.number.int({ min: 1, max: 160 })}` +
-      `${faker.helpers.arrayElement(['', '', 'A', 'B', 'Bis'])} # ${faker.number.int({ min: 1, max: 99 })}-${faker.number.int({ min: 1, max: 99 })}`;
+    // Direcciones al estilo de Pasto: calles y carreras bajas, y manzanas en los barrios nuevos
+    const direccion = faker.datatype.boolean({ probability: 0.2 })
+      ? `Mz ${faker.number.int({ min: 1, max: 30 })} Casa ${faker.number.int({ min: 1, max: 40 })}`
+      : `${faker.helpers.arrayElement(['Cra', 'Cl', 'Cra', 'Cl', 'Diag', 'Av'])} ${faker.number.int({ min: 1, max: 45 })}` +
+        `${faker.helpers.arrayElement(['', '', '', 'A', 'B'])} # ${faker.number.int({ min: 1, max: 40 })}-${faker.number.int({ min: 1, max: 99 })}`;
     filasCliente.push([clienteId, E, doc, nombre(), apellidos(),
-      `3${faker.string.numeric(9)}`, direccion, faker.helpers.arrayElement(z.barrios), 'Bogotá', punto(lat, lon),
+      `3${faker.string.numeric(9)}`, direccion, faker.helpers.arrayElement(z.barrios), 'Pasto', punto(lat, lon),
       faker.helpers.arrayElement(['Casa esquinera', 'Frente al parque', 'Tienda al lado', 'Portón verde', 'Segundo piso, timbre 2', 'Al lado de la droguería', null]),
       `${nombre()} ${faker.helpers.arrayElement(APELLIDOS)}`, `3${faker.string.numeric(9)}`, zonas[zi]]);
 
@@ -374,8 +378,8 @@ try {
           for (let s = 1; s <= pasos; s++) {
             const f = s / pasos;
             filasPos.push([E, cobId, new Date(prev.t.getTime() + (p.t.getTime() - prev.t.getTime()) * f),
-              punto(prev.lat + (p.lat - prev.lat) * f + faker.number.float({ min: -0.0004, max: 0.0004 }),
-                prev.lon + (p.lon - prev.lon) * f + faker.number.float({ min: -0.0004, max: 0.0004 })),
+              punto(prev.lat + (p.lat - prev.lat) * f + faker.number.float({ min: -0.0002, max: 0.0002 }),
+                prev.lon + (p.lon - prev.lon) * f + faker.number.float({ min: -0.0002, max: 0.0002 })),
               faker.number.int({ min: 5, max: 25 }), Math.max(15, 98 - Math.round((p.t.getTime() - aLas(dia, HORA_INICIO).getTime()) / 1_200_000))]);
           }
           prev = p;

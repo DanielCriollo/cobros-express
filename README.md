@@ -22,7 +22,7 @@ Requisitos: Node 22, pnpm 10 (`corepack enable`), Docker.
 pnpm install
 pnpm dev:db          # PostgreSQL + PostGIS (puerto 5433) y Redis (6380)
 pnpm db:migrate      # crea tablas, RLS y el rol cobros_app
-pnpm db:seed         # empresa "demo": 60 días de operación simulada, 900 clientes, 12 cobradores
+pnpm db:seed         # empresa "demo": 60 días de operación simulada en Pasto, 900 clientes, 12 cobradores
 pnpm dev:api         # http://localhost:3000/api/salud
 pnpm dev:web         # http://localhost:3001  (reenvía /api a la API)
 pnpm dev:mobile      # Expo; copiar apps/mobile/.env.example a .env con la IP de tu PC

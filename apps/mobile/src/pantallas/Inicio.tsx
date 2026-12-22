@@ -25,7 +25,7 @@ interface Props {
 const hecha = (t: Tarea) => t.estado !== 'pendiente' && t.estado !== 'en_camino';
 
 export function navegar(t: Tarea) {
-  const destino = t.lat != null ? `${t.lat},${t.lon}` : encodeURIComponent(`${t.direccion}, Bogotá`);
+  const destino = t.lat != null ? `${t.lat},${t.lon}` : encodeURIComponent(`${t.direccion}, Pasto, Nariño`);
   Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${destino}`);
 }
 

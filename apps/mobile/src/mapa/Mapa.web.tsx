@@ -15,7 +15,7 @@ export function Mapa({ yo, puntos, trazo, onElegir }: PropsMapa) {
 
   useEffect(() => {
     if (!div.current || mapa.current) return;
-    mapa.current = L.map(div.current, { zoomControl: false }).setView([4.65, -74.1], 12);
+    mapa.current = L.map(div.current, { zoomControl: false }).setView([1.2136, -77.2811], 13);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa.current);
     capa.current = L.layerGroup().addTo(mapa.current);
     return () => { mapa.current?.remove(); mapa.current = null; };

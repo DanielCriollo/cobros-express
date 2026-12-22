@@ -31,6 +31,6 @@ if(d.trazo.length>1)L.polyline(d.trazo,{color:'#2563eb',weight:3,opacity:.7,dash
 d.puntos.forEach(p=>{const k=L.marker([p.lat,p.lon],{icon:L.divIcon({html:icono(p.n,p.color,p.siguiente),className:'',iconSize:[0,0]}),zIndexOffset:p.siguiente?1000:p.n==null?-100:0}).addTo(m);
 k.on('click',()=>window.ReactNativeWebView.postMessage(p.id));b.push([p.lat,p.lon]);});
 if(d.yo){L.marker([d.yo.lat,d.yo.lon],{icon:L.divIcon({html:${JSON.stringify(ICONO_YO)},className:'',iconSize:[0,0]}),zIndexOffset:2000}).addTo(m);b.push([d.yo.lat,d.yo.lon]);}
-if(b.length)m.fitBounds(b,{padding:[30,30]});else m.setView([4.65,-74.1],12);
+if(b.length)m.fitBounds(b,{padding:[30,30]});else m.setView([1.2136,-77.2811],13);
 </script></body></html>`;
 }

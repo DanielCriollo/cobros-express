@@ -61,7 +61,11 @@ sudo docker compose up -d api web
 # nginx: primero deploy/nginx-http.conf, certbot --webroot, luego deploy/cobros.forcefilters.com.conf
 ```
 
-Actualizaciones desde tu PC: `sh deploy/desplegar.sh` (hace `git pull`, construye, migra y reinicia).
+Actualizaciones desde tu PC (recomendado): `sh deploy/desplegar-sin-compilar.sh [api web app]`. Construye las imágenes en
+tu PC (necesita Docker), las envía por SSH y en el VPS solo carga, migra y reinicia. Compilar en el VPS (2 GB de RAM) llena
+la memoria y el swap. Antes, actualiza el código del VPS (`git pull`) para que migraciones y compose coincidan.
+
+Alternativa sin Docker en el PC: `sh deploy/desplegar.sh` (hace `git pull`, construye en el VPS, migra y reinicia).
 
 ## Direcciones
 

@@ -134,12 +134,16 @@ function MapaEnVivo() {
       <aside className="flex w-full shrink-0 flex-col gap-2 lg:max-h-[calc(100vh-8rem)] lg:w-80">
         <h1 className="text-2xl font-semibold tracking-tight">Mapa en vivo</h1>
         <p className="text-sm text-slate-600">Se actualiza cada 15 segundos. Toca un cobrador para ver su recorrido y sus visitas.</p>
-        <div className="flex-1 space-y-2 overflow-y-auto pr-1">
+        <div className="max-h-96 space-y-2 overflow-y-auto pr-1 lg:max-h-none lg:min-h-0 lg:flex-1">
         {error && <p className="text-sm text-red-600">{error}</p>}
         {ultimas.map((u) => (
           <button key={u.cobrador_id} onClick={() => {
             setElegido(u.cobrador_id);
-            if (u.lat != null && u.lon != null) mapa.current?.setView([u.lat, u.lon], 14);
+            if (u.lat != null && u.lon != null) {
+              mapa.current?.setView([u.lat, u.lon], 16);
+              // En pantallas angostas el mapa queda debajo de la lista: bajar hasta él
+              if (window.innerWidth < 1024) div.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
           }}
             className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left text-sm shadow-sm ${elegido === u.cobrador_id ? "border-blue-600 bg-blue-50 ring-2 ring-blue-600/20" : "border-slate-200 bg-white hover:border-slate-300"}`}>
             <span className="relative">

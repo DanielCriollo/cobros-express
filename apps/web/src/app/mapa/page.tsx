@@ -2,6 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import type * as Leaflet from "leaflet";
+import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import { ESTADOS, Panel, pesos, useApi } from "@/lib/panel";
 import { Avatar, Barra } from "@/lib/ui";
@@ -145,7 +146,9 @@ function MapaEnVivo() {
               if (window.innerWidth < 1024) div.current?.scrollIntoView({ behavior: "smooth", block: "start" });
             }
           }}
-            className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left text-sm shadow-sm ${elegido === u.cobrador_id ? "border-blue-600 bg-blue-50 ring-2 ring-blue-600/20" : "border-slate-200 bg-white hover:border-slate-300"}`}>
+            // El borde y la sombra palpitan con el color del estado (gris sin señal: quieto)
+            style={{ "--estado": senal(u.registrada_en).color } as CSSProperties}
+            className={`tarjeta-estado flex w-full items-start gap-3 rounded-xl border-2 p-3 text-left text-sm ${senal(u.registrada_en).clase.replace(/latido/g, "tarjeta-latido")} ${elegido === u.cobrador_id ? "bg-blue-50" : "bg-white"}`}>
             <span className="relative">
               <Avatar nombre={u.nombre} className="h-9 w-9 text-xs" />
               <span className={`absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 rounded-full ring-2 ring-white ${senal(u.registrada_en).clase}`}

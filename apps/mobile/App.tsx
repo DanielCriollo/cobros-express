@@ -72,6 +72,9 @@ export default function App() {
       if (err instanceof ErrorApi && err.status === 401) {
         await almacen.cerrarSesion();
         setSesion(null);
+      } else if (err instanceof ErrorApi) {
+        // El servidor respondió, pero con error: no es falta de señal
+        setAviso(`El servidor respondió con un error (${err.status}). Se reintentará; mientras tanto se usan los datos guardados.`);
       } else {
         setAviso('Sin conexión: trabajando con los datos guardados');
       }

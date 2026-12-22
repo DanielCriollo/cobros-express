@@ -45,7 +45,9 @@ export function Ruta({ tareas, cargando, onRefrescar, onAbrir }: Props) {
           {!!buscar && <Pressable onPress={() => setBuscar('')}><Icono nombre="close-circle" tam={18} color="#cbd5e1" /></Pressable>}
         </View>
       </Cabecera>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }}
+      {/* Sin flexShrink 0 el navegador encoge la fila de filtros y la lista se monta encima */}
+      <View style={{ flexShrink: 0 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }}
         contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 12 }}>
         {FILTROS.map(([k, t]) => (
           <Pressable key={k} onPress={() => setFiltro(k)} style={{
@@ -57,6 +59,7 @@ export function Ruta({ tareas, cargando, onRefrescar, onAbrir }: Props) {
           </Pressable>
         ))}
       </ScrollView>
+      </View>
       <FlatList
         data={lista}
         keyExtractor={({ t }) => t.id}

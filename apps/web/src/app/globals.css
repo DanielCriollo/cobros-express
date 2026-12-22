@@ -39,3 +39,16 @@ input::placeholder {
   animation: latido 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 .latido-lento::before { animation-duration: 2.8s; }
+
+/* Tarjetas de cobradores en el mapa en vivo: borde y sombra del color de su estado */
+.tarjeta-estado {
+  border-color: color-mix(in srgb, var(--estado) 55%, white);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+@keyframes tarjeta-latido {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--estado) 55%, transparent), 0 4px 14px color-mix(in srgb, var(--estado) 25%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 7px transparent, 0 4px 14px color-mix(in srgb, var(--estado) 10%, transparent); }
+}
+.tarjeta-latido { border-color: var(--estado); animation: tarjeta-latido 1.6s ease-out infinite; }
+.tarjeta-latido.tarjeta-latido-lento { animation-duration: 2.8s; }
+@media (prefers-reduced-motion: reduce) { .tarjeta-latido { animation: none; } }
